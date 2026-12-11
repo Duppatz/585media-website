@@ -41,7 +41,7 @@ label{display:block;text-align:left;font-size:.85rem;margin-bottom:6px}
 .link{margin-top:14px;font-size:.9rem;text-decoration:underline}
 .msg{min-height:1.5em;margin-top:8px;font-size:.9rem}
 .msg.err{color:#b3392b}.msg.ok{color:var(--accent)}
-#auth{width:min(94vw,420px);max-width:420px;text-align:left}
+#auth{width:min(96vw,980px);max-width:980px;height:min(92dvh,900px);max-height:92dvh;text-align:left;overflow:hidden}#signupFrame{display:block;width:100%;height:calc(min(92dvh,900px) - 76px);min-height:520px;border:0;border-radius:16px;background:var(--bg)}
 #auth .card{width:100%;padding:0;border:0;animation:none}
 .tabs{display:flex;gap:8px;margin-bottom:18px}
 .tabs [aria-pressed=true]{background:#14573A;color:#F6ECE0}
@@ -282,12 +282,7 @@ footer h2{margin-bottom:16px}.info>span{max-width:40ch}
 <dialog id="auth" aria-label="Login or sign up">
 <div class="tabs"><button class="pill" data-tab="login">Login</button><button class="pill" data-tab="signup">Sign Up</button><button class="pill" id="x" aria-label="Close" style="margin-left:auto">✕</button></div>
 <div id="loginSlot"></div>
-<div class="card" id="reg">
-<h3>Set up your ODA Stay account</h3>
-<p>Complete secure phone verification, business details and first-time PIN setup using the existing ODA onboarding process.</p>
-<button class="pill main" id="continueSignup" type="button" style="width:100%">Continue secure signup →</button>
-<div class="msg" id="regMsg" role="status" aria-live="polite"></div>
-</div>
+<div id="signupSlot" hidden><iframe id="signupFrame" title="ODA Stay secure signup" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
 </dialog>
 
 <dialog id="note"><p id="noteText"></p><form method="dialog" style="all:unset"><button class="btn solid">Close</button></form></dialog>
@@ -387,19 +382,21 @@ $("theme").onclick = () => root.dataset.theme = root.dataset.theme === "dark" ? 
 $("year").textContent = new Date().getFullYear();
 
 // One login form: it sits in the hero and moves into the dialog when Login is opened.
-const auth = $("auth"), access = $("access"), reg = $("reg");
+const auth = $("auth"), access = $("access"), signupSlot = $("signupSlot");
 function tab(name){
   $("loginSlot").hidden = name !== "login";
-  reg.hidden = name !== "signup";
+  signupSlot.hidden = name !== "signup";
+  if (name === "signup" && !$("signupFrame").src) $("signupFrame").src = SIGNUP_URL;
   auth.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === name));
 }
 document.querySelectorAll("[data-auth]").forEach(b => b.onclick = () => {
+  if (b.dataset.auth === "signup") { tab("signup"); auth.showModal(); return; }
   $("loginSlot").append(access); tab("login"); auth.showModal();
 });
 auth.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => tab(b.dataset.tab));
 $("x").onclick = () => auth.close();
 auth.addEventListener("close", () => $("pinHome").append(access));
-$("continueSignup").addEventListener("click", () => location.assign(SIGNUP_URL));
+
 
 // askTariq(question) resolves with a reply string; connectWhatsApp({phone}) goes through the ODA backend.
 const line = (text, cls) => { const el = document.createElement("p"); el.textContent = text; el.className = cls || ""; $("log").append(el); $("log").scrollTop = 1e6; };
