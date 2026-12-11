@@ -292,7 +292,6 @@ footer h2{margin-bottom:16px}.info>span{max-width:40ch}
 <div class="msg" id="regMsg" role="status"></div>
 </form>
 <div id="signupEmbed" hidden><iframe id="signupFrame" title="ODA secure onboarding" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-<div id="signupEmbed" hidden><iframe id="signupFrame" title="ODA secure onboarding" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
 </dialog>
 
 <dialog id="note"><p id="noteText"></p><form method="dialog" style="all:unset"><button class="btn solid">Close</button></form></dialog>
@@ -430,29 +429,7 @@ reg.addEventListener("submit", e => {
   btn.disabled = false;
 });
 
-const signupFrame = $("signupFrame"), signupEmbed = $("signupEmbed");
-reg.addEventListener("submit", e => {
-  e.preventDefault();
-  const data = Object.fromEntries(new FormData(reg));
-  const out = $("regMsg"), btn = reg.querySelector(".main");
-  const cleanPhone = data.phone.trim().replace(/[\\s()-]/g, '');
-  if (!/^(?:\\+255|255|0)?[67]\\d{8}$/.test(cleanPhone)) {
-    out.textContent = "Weka namba sahihi ya Tanzania, mfano 0712 345 678.";
-    out.className = "msg err"; return;
-  }
-  btn.disabled = true; out.textContent = "Tunafungua uthibitishaji salama wa ODA…";
-  signupEmbed.hidden = false;
-  const sendPrefill = () => signupFrame.contentWindow.postMessage({
-    type: "ODA_STAY_SIGNUP_PREFILL",
-    payload: {business:data.business, propertyType:data.type, owner:data.name, phone:cleanPhone}
-  }, "https://api.585media.co.tz");
-  if (!signupFrame.src) {
-    signupFrame.addEventListener("load", sendPrefill, {once:true});
-    signupFrame.src = "https://api.585media.co.tz/stay/signup?entry=stay";
-  } else sendPrefill();
-  out.textContent = "Kamilisha OTP na hatua zilizobaki kwenye fomu salama hapa chini.";
-  btn.disabled = false;
-});
+
 
 
 
