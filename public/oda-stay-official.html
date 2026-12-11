@@ -382,7 +382,11 @@ function tab(name){
   auth.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === name));
 }
 document.querySelectorAll("[data-auth]").forEach(b => b.onclick = () => {
-  $("loginSlot").append(access); tab(b.dataset.auth); auth.showModal();
+  if (b.dataset.auth === "signup") {
+    location.assign("https://oda-webhook-1.onrender.com/stay/signup");
+    return;
+  }
+  $("loginSlot").append(access); tab("login"); auth.showModal();
 });
 auth.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => tab(b.dataset.tab));
 $("x").onclick = () => auth.close();
