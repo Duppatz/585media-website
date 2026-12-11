@@ -290,7 +290,10 @@ footer h2{margin-bottom:16px}.info>span{max-width:40ch}
 <label>Telephone<input class="field" name="phone" type="tel" required autocomplete="tel"></label>
 <label>Create a six-digit PIN<input class="field" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="new-password" title="Six digits"></label>
 <label>Confirm PIN<input class="field" name="confirm" type="password" inputmode="numeric" maxlength="6" required autocomplete="new-password"></label>
-<button class="pill main" style="width:100%">Create account</button>
+<label>Subscription plan<select class="field" name="planCode" id="stayPlan" required><option value="">Loading plans…</option></select></label>
+<label id="otpLabel" hidden>SMS verification code<input class="field" name="otpCode" id="stayOtp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></label>
+<div class="row" id="otpActions" hidden><button class="pill" type="button" id="verifyStayOtp">Verify phone</button><button class="pill" type="button" id="resendStayOtp">Resend code</button></div>
+<button class="pill main" id="createStayAccount" style="width:100%">Create account</button>
 <div class="msg" id="regMsg" role="status"></div>
 </form>
 </dialog>
@@ -324,8 +327,35 @@ window.ODA_STAY_CONFIG = {
    signInWithPin({email,pin}) must call the official auth, resolve with {redirectUrl}
    and reject with an Error whose message is safe to show the user.
    registerBusiness(details) must call the official onboarding and work the same way. */
+const API_BASE = "https://api.585media.co.tz";
+const apiRequest = async (path, body) => {
+  const response = await fetch(API_BASE + path, {
+    method: "POST",
+    credentials: "include",
+    headers: {"Content-Type":"application/json", "Accept":"application/json"},
+    body: JSON.stringify(body)
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || data.success === false) {
+    const messages = {
+      INVALID_CREDENTIALS: "Email au PIN si sahihi.",
+      PIN_TEMPORARILY_LOCKED: "PIN imefungwa kwa muda. Jaribu tena baada ya dakika 15.",
+      ACCOUNT_ALREADY_EXISTS: "Email au simu hii tayari imesajiliwa. Tafadhali ingia.",
+      OTP_RATE_LIMITED: "Umeomba OTP mara nyingi. Subiri dakika 15.",
+      STAY_SIGNUP_SMS_FAILED: "SMS haikutumwa. Jaribu tena baada ya muda.",
+      STAY_SIGNUP_OTP_INCORRECT: "OTP si sahihi. Hakiki tarakimu ulizoingiza.",
+      STAY_SIGNUP_OTP_EXPIRED: "OTP imeisha muda wake. Omba nyingine."
+    };
+    throw new Error(messages[data.code] || data.message || "Ombi halikufanikiwa. Jaribu tena.");
+  }
+  return data;
+};
 const CONFIG = Object.assign({
-  signInWithPin: null, registerBusiness: null,
+  signInWithPin: async ({email,pin}) => {
+    await apiRequest("/api/dashboard/auth/login-pin", {email, pin});
+    return {redirectUrl: API_BASE + "/dashboard?section=oda-stay"};
+  },
+  registerBusiness: null,
   forgotPinUrl: "",
   staffQrUrl: "", checkInUrl: "", askTariq: null, connectWhatsApp: null,
   privacyUrl: "", termsUrl: ""
@@ -382,28 +412,104 @@ function tab(name){
   auth.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === name));
 }
 document.querySelectorAll("[data-auth]").forEach(b => b.onclick = () => {
-  if (b.dataset.auth === "signup") {
-    location.assign("https://oda-webhook-1.onrender.com/stay/signup");
-    return;
-  }
-  $("loginSlot").append(access); tab("login"); auth.showModal();
+  $("loginSlot").append(access);
+  tab(b.dataset.auth === "signup" ? "signup" : "login");
+  auth.showModal();
 });
 auth.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => tab(b.dataset.tab));
 $("x").onclick = () => auth.close();
 auth.addEventListener("close", () => $("pinHome").append(access));
+let stayOtpChallengeId = null;
+let stayPhoneVerified = false;
+const planSelect = $("stayPlan");
+const signupPhone = reg.elements.phone;
+const signupEmail = reg.elements.email;
+const otpLabel = $("otpLabel");
+const otpActions = $("otpActions");
+const signupButton = $("createStayAccount");
+const showSignupMessage = (message, type) => {
+  const out = $("regMsg"); out.textContent = message; out.className = "msg " + (type || "");
+};
+const loadStayPlans = async () => {
+  try {
+    const response = await fetch(API_BASE + "/api/stay/signup/plans", {credentials:"include",headers:{"Accept":"application/json"}});
+    const data = await response.json();
+    if (!response.ok || !data.success || !Array.isArray(data.plans) || !data.plans.length) throw new Error("Subscription plans are unavailable.");
+    planSelect.innerHTML = '<option value="">Choose a plan</option>';
+    data.plans.forEach(plan => {
+      const option = document.createElement("option");
+      option.value = plan.code;
+      option.textContent = plan.displayName + " — " + Number(plan.priceTzs).toLocaleString("en") + " TZS";
+      planSelect.append(option);
+    });
+  } catch (error) {
+    planSelect.innerHTML = '<option value="">Plans unavailable — try again</option>';
+    showSignupMessage(error.message || "Could not load subscription plans.", "err");
+  }
+};
+loadStayPlans();
+const requestStayOtp = async () => {
+  const result = await apiRequest("/api/stay/signup/request-otp", {
+    phone: signupPhone.value.trim(), email: signupEmail.value.trim()
+  });
+  stayOtpChallengeId = result.challengeId;
+  stayPhoneVerified = false;
+  otpLabel.hidden = false; otpActions.hidden = false;
+  $("stayOtp").required = true;
+  $("stayOtp").focus();
+  showSignupMessage("OTP imetumwa kwa SMS. Ingiza msimbo kuthibitisha namba yako.", "ok");
+};
+$("verifyStayOtp").addEventListener("click", async () => {
+  const verify = $("verifyStayOtp"); verify.disabled = true;
+  try {
+    if (!stayOtpChallengeId) throw new Error("Omba OTP kwanza kwa kubonyeza Create account.");
+    await apiRequest("/api/stay/signup/verify-otp", {
+      phone: signupPhone.value.trim(), email: signupEmail.value.trim(),
+      challengeId: stayOtpChallengeId, code: $("stayOtp").value.trim()
+    });
+    stayPhoneVerified = true;
+    showSignupMessage("Namba ya simu imethibitishwa. Sasa unaweza kutengeneza akaunti.", "ok");
+    signupButton.textContent = "Create account";
+  } catch (error) { showSignupMessage(error.message, "err"); }
+  finally { verify.disabled = false; }
+});
+$("resendStayOtp").addEventListener("click", async () => {
+  const resend = $("resendStayOtp"); resend.disabled = true;
+  try { await requestStayOtp(); }
+  catch (error) { showSignupMessage(error.message, "err"); }
+  finally { resend.disabled = false; }
+});
 reg.addEventListener("submit", async e => {
   e.preventDefault();
-  const out = $("regMsg"), btn = reg.querySelector(".main"), data = Object.fromEntries(new FormData(reg));
-  const show = (t, c) => { out.textContent = t; out.className = "msg " + c; };
-  if (data.pin !== data.confirm) return show("The two PINs do not match.", "err");
-  if (!CONFIG.registerBusiness) return show("Sign-up is not connected yet. Your account has not been created.", "err");
-  delete data.confirm; btn.disabled = true; show("Creating your account…", "");
+  if (reg.elements.namedItem("pin").value !== reg.elements.namedItem("confirm").value) return showSignupMessage("The two PINs do not match.", "err");
+  if (!planSelect.value) return showSignupMessage("Choose a subscription plan first.", "err");
+  if (!stayOtpChallengeId) {
+    signupButton.disabled = true; signupButton.textContent = "Sending OTP…";
+    try { await requestStayOtp(); }
+    catch (error) { showSignupMessage(error.message, "err"); }
+    finally { signupButton.disabled = false; signupButton.textContent = "Create account"; }
+    return;
+  }
+  if (!stayPhoneVerified) return showSignupMessage("Thibitisha namba ya simu kwa OTP kwanza.", "err");
+  const data = {
+    businessName: reg.elements.namedItem("business").value.trim(),
+    propertyType: ({Hotel:"HOTEL",Lodge:"LODGE",Airbnb:"AIRBNB","Other accommodation":"OTHER"})[reg.elements.namedItem("type").value],
+    fullName: reg.elements.namedItem("name").value.trim(),
+    email: signupEmail.value.trim(),
+    phone: signupPhone.value.trim(),
+    pin: reg.elements.pin.value,
+    planCode: planSelect.value,
+    otpChallengeId: stayOtpChallengeId
+  };
+  signupButton.disabled = true; signupButton.textContent = "Creating account…";
   try {
-    const result = await CONFIG.registerBusiness(data);
-    reg.reset(); show("Account created.", "ok");
-    if (result && result.redirectUrl) location.assign(result.redirectUrl);
-  } catch (err) { show(err.message || "We could not create your account. Try again.", "err"); }
-  btn.disabled = false;
+    const result = await apiRequest("/api/stay/signup", data);
+    showSignupMessage("Akaunti imetengenezwa. Tunafungua ODA Stay Business Center…", "ok");
+    location.assign(API_BASE + (result.redirectTo || "/dashboard?section=oda-stay"));
+  } catch (error) {
+    showSignupMessage(error.message || "We could not create your account. Try again.", "err");
+    signupButton.disabled = false; signupButton.textContent = "Create account";
+  }
 });
 
 // askTariq(question) resolves with a reply string; connectWhatsApp({phone}) goes through the ODA backend.
