@@ -248,8 +248,8 @@ footer h2{margin-bottom:16px}.info>span{max-width:40ch}
   <a class="scroll" href="#packages">Scroll to explore</a>
   <div id="pinHome" hidden>
   <form class="card" id="access" novalidate>
-    <label for="email">Business email</label>
-    <input class="field" id="email" type="email" autocomplete="username">
+    <label for="email">Telephone number</label>
+    <input class="field" id="email" type="tel" inputmode="tel" autocomplete="tel" placeholder="+255 7XX XXX XXX">
     <label for="pin">Six-digit PIN</label>
     <div class="pin"><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"><span></span><span></span><span></span><span></span><span></span><span></span></div>
     <div class="row"><button class="pill main" id="submit">Continue</button><button class="pill" type="button" id="clear">Clear</button></div>
@@ -282,17 +282,12 @@ footer h2{margin-bottom:16px}.info>span{max-width:40ch}
 <dialog id="auth" aria-label="Login or sign up">
 <div class="tabs"><button class="pill" data-tab="login">Login</button><button class="pill" data-tab="signup">Sign Up</button><button class="pill" id="x" aria-label="Close" style="margin-left:auto">✕</button></div>
 <div id="loginSlot"></div>
-<form class="card" id="reg">
-<label>Business name<input class="field" name="business" required autocomplete="organization"></label>
-<label>Property type<select class="field" name="type" required><option value="">Choose one</option><option>Hotel</option><option>Lodge</option><option>Airbnb</option><option>Other accommodation</option></select></label>
-<label>Your full name<input class="field" name="name" required autocomplete="name"></label>
-<label>Business email<input class="field" name="email" type="email" required></label>
-<label>Telephone<input class="field" name="phone" type="tel" required autocomplete="tel"></label>
-<label>Create a six-digit PIN<input class="field" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="new-password" title="Six digits"></label>
-<label>Confirm PIN<input class="field" name="confirm" type="password" inputmode="numeric" maxlength="6" required autocomplete="new-password"></label>
-<button class="pill main" style="width:100%">Create account</button>
-<div class="msg" id="regMsg" role="status"></div>
-</form>
+<div class="card" id="reg">
+<h3>Set up your ODA Stay account</h3>
+<p>Complete secure phone verification, business details and first-time PIN setup using the existing ODA onboarding process.</p>
+<button class="pill main" id="continueSignup" type="button" style="width:100%">Continue secure signup →</button>
+<div class="msg" id="regMsg" role="status" aria-live="polite"></div>
+</div>
 </dialog>
 
 <dialog id="note"><p id="noteText"></p><form method="dialog" style="all:unset"><button class="btn solid">Close</button></form></dialog>
@@ -320,19 +315,36 @@ window.ODA_STAY_CONFIG = {
 };
 </script>
 <script>
-/* INTEGRATION: connect these to the existing ODA Stay system.
-   signInWithPin({email,pin}) must call the official auth, resolve with {redirectUrl}
-   and reject with an Error whose message is safe to show the user.
-   registerBusiness(details) must call the official onboarding and work the same way. */
+const API_ORIGIN = "https://api.585media.co.tz";
+const SIGNUP_URL = API_ORIGIN + "/stay/signup?entry=stay";
 const CONFIG = Object.assign({
-  signInWithPin: null, registerBusiness: null,
   forgotPinUrl: "",
   staffQrUrl: "", checkInUrl: "", askTariq: null, connectWhatsApp: null,
   privacyUrl: "", termsUrl: ""
 }, window.ODA_STAY_CONFIG);
 
+async function signInWithPin({phone, pin}) {
+  const response = await fetch(API_ORIGIN + "/api/dashboard/auth/login-pin", {
+    method: "POST",
+    credentials: "include",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({phone, pin})
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.success) {
+    const messages = {
+      INVALID_CREDENTIALS: "Namba ya simu au PIN si sahihi.",
+      PIN_TEMPORARILY_LOCKED: "PIN imefungwa kwa dakika 15. Tumia kurejesha PIN.",
+      ORIGIN_DENIED: "Ombi limekataliwa. Fungua website rasmi ya ODA Stay.",
+      LOGIN_FAILED: "Imeshindikana kuingia. Jaribu tena."
+    };
+    throw new Error(messages[data.code] || data.message || "Imeshindikana kuingia. Jaribu tena.");
+  }
+  return {redirectUrl: API_ORIGIN + "/dashboard?section=oda-stay"};
+}
+
 const $ = id => document.getElementById(id);
-const pin = $("pin"), email = $("email"), boxes = [...document.querySelectorAll(".pin span")];
+const pin = $("pin"), phone = $("email"), boxes = [...document.querySelectorAll(".pin span")];
 
 function paint(){
   pin.value = pin.value.replace(/\D/g, "").slice(0, 6);
@@ -347,12 +359,12 @@ $("clear").onclick = () => { pin.value = ""; paint(); say(""); pin.focus(); };
 
 $("access").addEventListener("submit", async e => {
   e.preventDefault();
-  if (!email.value.trim() || !email.validity.valid) { say("Enter a valid business email.", "err"); return email.focus(); }
+  if (!phone.value.trim()) { say("Weka namba yako ya simu.", "err"); return phone.focus(); }
   if (pin.value.length !== 6) { say("Enter all six digits of your PIN.", "err"); return pin.focus(); }
-  if (!CONFIG.signInWithPin) return say("Sign-in is not connected on this website yet.", "err");
+  
   $("submit").disabled = true; $("submit").textContent = "Checking…";
   try {
-    const result = await CONFIG.signInWithPin({ email: email.value.trim(), pin: pin.value });
+    const result = await signInWithPin({ phone: phone.value.trim(), pin: pin.value });
     say("Signed in. Opening your account…", "ok");
     if (result && result.redirectUrl) location.assign(result.redirectUrl);
   } catch (err) {
@@ -382,29 +394,12 @@ function tab(name){
   auth.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === name));
 }
 document.querySelectorAll("[data-auth]").forEach(b => b.onclick = () => {
-  if (b.dataset.auth === "signup") {
-    location.assign("https://oda-webhook-1.onrender.com/stay/signup");
-    return;
-  }
   $("loginSlot").append(access); tab("login"); auth.showModal();
 });
 auth.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => tab(b.dataset.tab));
 $("x").onclick = () => auth.close();
 auth.addEventListener("close", () => $("pinHome").append(access));
-reg.addEventListener("submit", async e => {
-  e.preventDefault();
-  const out = $("regMsg"), btn = reg.querySelector(".main"), data = Object.fromEntries(new FormData(reg));
-  const show = (t, c) => { out.textContent = t; out.className = "msg " + c; };
-  if (data.pin !== data.confirm) return show("The two PINs do not match.", "err");
-  if (!CONFIG.registerBusiness) return show("Sign-up is not connected yet. Your account has not been created.", "err");
-  delete data.confirm; btn.disabled = true; show("Creating your account…", "");
-  try {
-    const result = await CONFIG.registerBusiness(data);
-    reg.reset(); show("Account created.", "ok");
-    if (result && result.redirectUrl) location.assign(result.redirectUrl);
-  } catch (err) { show(err.message || "We could not create your account. Try again.", "err"); }
-  btn.disabled = false;
-});
+$("continueSignup").addEventListener("click", () => location.assign(SIGNUP_URL));
 
 // askTariq(question) resolves with a reply string; connectWhatsApp({phone}) goes through the ODA backend.
 const line = (text, cls) => { const el = document.createElement("p"); el.textContent = text; el.className = cls || ""; $("log").append(el); $("log").scrollTop = 1e6; };
