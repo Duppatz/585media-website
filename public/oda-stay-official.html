@@ -285,7 +285,6 @@ footer h2{margin-bottom:16px}.info>span{max-width:40ch}
 <div class="card" id="reg">
 <h3>Set up your ODA Stay account</h3>
 <p>Complete secure phone verification, business details and first-time PIN setup using the existing ODA onboarding process.</p>
-<button class="pill main" id="continueSignup" type="button" style="width:100%">Continue secure signup →</button>
 <div class="msg" id="regMsg" role="status" aria-live="polite"></div>
 </div>
 </dialog>
@@ -399,7 +398,6 @@ document.querySelectorAll("[data-auth]").forEach(b => b.onclick = () => {
 auth.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => tab(b.dataset.tab));
 $("x").onclick = () => auth.close();
 auth.addEventListener("close", () => $("pinHome").append(access));
-$("continueSignup").addEventListener("click", () => location.assign(SIGNUP_URL));
 
 // askTariq(question) resolves with a reply string; connectWhatsApp({phone}) goes through the ODA backend.
 const line = (text, cls) => { const el = document.createElement("p"); el.textContent = text; el.className = cls || ""; $("log").append(el); $("log").scrollTop = 1e6; };
