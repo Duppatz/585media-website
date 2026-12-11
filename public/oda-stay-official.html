@@ -41,7 +41,7 @@ label{display:block;text-align:left;font-size:.85rem;margin-bottom:6px}
 .link{margin-top:14px;font-size:.9rem;text-decoration:underline}
 .msg{min-height:1.5em;margin-top:8px;font-size:.9rem}
 .msg.err{color:#b3392b}.msg.ok{color:var(--accent)}
-#auth{width:min(94vw,520px);max-width:520px;max-height:90dvh;overflow:auto;text-align:left}
+#auth{width:min(94vw,520px);max-width:520px;max-height:90dvh;overflow:auto;text-align:left}\n#signupEmbed{width:100%;height:min(76dvh,760px);margin-top:12px}#signupFrame{display:block;width:100%;height:100%;border:0;border-radius:16px;background:#111}
 #auth .card{width:100%;padding:0;border:0;animation:none}
 .tabs{display:flex;gap:8px;margin-bottom:18px}
 .tabs [aria-pressed=true]{background:#14573A;color:#F6ECE0}
@@ -284,15 +284,14 @@ footer h2{margin-bottom:16px}.info>span{max-width:40ch}
 <div id="loginSlot"></div>
 <form class="card" id="reg">
 <label>Business name<input class="field" name="business" required autocomplete="organization"></label>
-<label>Property type<select class="field" name="type" required><option value="">Choose one</option><option>Hotel</option><option>Lodge</option><option>Airbnb</option><option>Other accommodation</option></select></label>
+<label>Property type<select class="field" name="type" required><option value="">Choose one</option><option value="Hotel">Hotel</option><option value="Lodge">Lodge</option><option value="Airbnb">Airbnb</option><option value="Other">Other accommodation</option></select></label>
 <label>Your full name<input class="field" name="name" required autocomplete="name"></label>
-<label>Business email<input class="field" name="email" type="email" required></label>
-<label>Telephone<input class="field" name="phone" type="tel" required autocomplete="tel"></label>
-<label>Create a six-digit PIN<input class="field" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="new-password" title="Six digits"></label>
-<label>Confirm PIN<input class="field" name="confirm" type="password" inputmode="numeric" maxlength="6" required autocomplete="new-password"></label>
-<button class="pill main" style="width:100%">Create account</button>
+<label>Telephone<input class="field" name="phone" type="tel" required autocomplete="tel" placeholder="+255 7XX XXX XXX"></label>
+<p class="msg">Next, ODA will verify your phone and complete the remaining registration securely.</p>
+<button class="pill main" style="width:100%">Continue to verification</button>
 <div class="msg" id="regMsg" role="status"></div>
 </form>
+<div id="signupEmbed" hidden><iframe id="signupFrame" title="ODA secure onboarding" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
 </dialog>
 
 <dialog id="note"><p id="noteText"></p><form method="dialog" style="all:unset"><button class="btn solid">Close</button></form></dialog>
@@ -406,6 +405,30 @@ document.querySelectorAll("[data-auth]").forEach(b => b.onclick = () => {
 auth.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => tab(b.dataset.tab));
 $("x").onclick = () => auth.close();
 auth.addEventListener("close", () => $("pinHome").append(access));
+const signupFrame = $("signupFrame"), signupEmbed = $("signupEmbed");
+reg.addEventListener("submit", e => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(reg));
+  const out = $("regMsg"), btn = reg.querySelector(".main");
+  const cleanPhone = data.phone.trim().replace(/[\\s()-]/g, '');
+  if (!/^(?:\\+255|255|0)?[67]\\d{8}$/.test(cleanPhone)) {
+    out.textContent = "Weka namba sahihi ya Tanzania, mfano 0712 345 678.";
+    out.className = "msg err"; return;
+  }
+  btn.disabled = true; out.textContent = "Tunafungua uthibitishaji salama wa ODA…";
+  signupEmbed.hidden = false;
+  const sendPrefill = () => signupFrame.contentWindow.postMessage({
+    type: "ODA_STAY_SIGNUP_PREFILL",
+    payload: {business:data.business, propertyType:data.type, owner:data.name, phone:cleanPhone}
+  }, "https://api.585media.co.tz");
+  if (!signupFrame.src) {
+    signupFrame.addEventListener("load", sendPrefill, {once:true});
+    signupFrame.src = "https://api.585media.co.tz/stay/signup?entry=stay";
+  } else sendPrefill();
+  out.textContent = "Kamilisha OTP na hatua zilizobaki kwenye fomu salama hapa chini.";
+  btn.disabled = false;
+});
+
 
 
 // askTariq(question) resolves with a reply string; connectWhatsApp({phone}) goes through the ODA backend.
