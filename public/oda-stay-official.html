@@ -481,7 +481,7 @@ $("resendStayOtp").addEventListener("click", async () => {
 });
 reg.addEventListener("submit", async e => {
   e.preventDefault();
-  if (reg.elements.pin.value !== reg.elements.confirm.value) return showSignupMessage("The two PINs do not match.", "err");
+  if (reg.elements.namedItem("pin").value !== reg.elements.namedItem("confirm").value) return showSignupMessage("The two PINs do not match.", "err");
   if (!planSelect.value) return showSignupMessage("Choose a subscription plan first.", "err");
   if (!stayOtpChallengeId) {
     signupButton.disabled = true; signupButton.textContent = "Sending OTP…";
@@ -492,9 +492,9 @@ reg.addEventListener("submit", async e => {
   }
   if (!stayPhoneVerified) return showSignupMessage("Thibitisha namba ya simu kwa OTP kwanza.", "err");
   const data = {
-    businessName: reg.elements.business.value.trim(),
-    propertyType: ({Hotel:"HOTEL",Lodge:"LODGE",Airbnb:"AIRBNB","Other accommodation":"OTHER"})[reg.elements.type.value],
-    fullName: reg.elements.name.value.trim(),
+    businessName: reg.elements.namedItem("business").value.trim(),
+    propertyType: ({Hotel:"HOTEL",Lodge:"LODGE",Airbnb:"AIRBNB","Other accommodation":"OTHER"})[reg.elements.namedItem("type").value],
+    fullName: reg.elements.namedItem("name").value.trim(),
     email: signupEmail.value.trim(),
     phone: signupPhone.value.trim(),
     pin: reg.elements.pin.value,
