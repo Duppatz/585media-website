@@ -282,7 +282,17 @@ footer h2{margin-bottom:16px}.info>span{max-width:40ch}
 <dialog id="auth" aria-label="Login or sign up">
 <div class="tabs"><button class="pill" data-tab="login">Login</button><button class="pill" data-tab="signup">Sign Up</button><button class="pill" id="x" aria-label="Close" style="margin-left:auto">✕</button></div>
 <div id="loginSlot"></div>
-<div id="signupSlot" hidden><iframe id="signupFrame" title="ODA Stay secure signup" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+<form class="card" id="reg">
+<label>Business name<input class="field" name="business" required autocomplete="organization"></label>
+<label>Property type<select class="field" name="type" required><option value="">Choose one</option><option>Hotel</option><option>Lodge</option><option>Airbnb</option><option>Other accommodation</option></select></label>
+<label>Your full name<input class="field" name="name" required autocomplete="name"></label>
+<label>Business email<input class="field" name="email" type="email" required></label>
+<label>Telephone<input class="field" name="phone" type="tel" required autocomplete="tel"></label>
+<label>Create a six-digit PIN<input class="field" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="new-password" title="Six digits"></label>
+<label>Confirm PIN<input class="field" name="confirm" type="password" inputmode="numeric" maxlength="6" required autocomplete="new-password"></label>
+<button class="pill main" style="width:100%">Create account</button>
+<div class="msg" id="regMsg" role="status"></div>
+</form>
 </dialog>
 
 <dialog id="note"><p id="noteText"></p><form method="dialog" style="all:unset"><button class="btn solid">Close</button></form></dialog>
@@ -311,7 +321,7 @@ window.ODA_STAY_CONFIG = {
 </script>
 <script>
 const API_ORIGIN = "https://api.585media.co.tz";
-const SIGNUP_URL = API_ORIGIN + "/stay/signup?entry=stay";
+
 const CONFIG = Object.assign({
   forgotPinUrl: "",
   staffQrUrl: "", checkInUrl: "", askTariq: null, connectWhatsApp: null,
@@ -382,16 +392,16 @@ $("theme").onclick = () => root.dataset.theme = root.dataset.theme === "dark" ? 
 $("year").textContent = new Date().getFullYear();
 
 // One login form: it sits in the hero and moves into the dialog when Login is opened.
-const auth = $("auth"), access = $("access"), signupSlot = $("signupSlot");
+const auth = $("auth"), access = $("access"), reg = $("reg");
 function tab(name){
   $("loginSlot").hidden = name !== "login";
-  signupSlot.hidden = name !== "signup";
-  if (name === "signup" && !$("signupFrame").src) $("signupFrame").src = SIGNUP_URL;
+  reg.hidden = name !== "signup";
   auth.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === name));
 }
 document.querySelectorAll("[data-auth]").forEach(b => b.onclick = () => {
-  if (b.dataset.auth === "signup") { tab("signup"); auth.showModal(); return; }
-  $("loginSlot").append(access); tab("login"); auth.showModal();
+  $("loginSlot").append(access);
+  tab(b.dataset.auth === "signup" ? "signup" : "login");
+  auth.showModal();
 });
 auth.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => tab(b.dataset.tab));
 $("x").onclick = () => auth.close();
