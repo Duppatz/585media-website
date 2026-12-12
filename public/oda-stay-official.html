@@ -182,13 +182,13 @@ CONFIG.forgotPinUrl = CONFIG.forgotPinUrl || API_BASE_URL + "/dashboard?setup=re
 let authPanel = null, authFrame = null, authFrameUrl = "";
 function openAuthPanel(url, title) {
   if (!authPanel) {
-    authPanel = document.createElement("div");
+    authPanel = document.createElement("dialog");
     authPanel.className = "oda-auth-panel";
     authPanel.setAttribute("role", "dialog");
     authPanel.setAttribute("aria-modal", "true");
     authPanel.setAttribute("aria-label", "ODA account");
     Object.assign(authPanel.style, {
-      position: "fixed", inset: "0", zIndex: "2147483000", display: "flex",
+      position: "fixed", inset: "0", zIndex: "2147483000", display: "flex", border: "0", padding: "0", margin: "0", maxWidth: "none", maxHeight: "none", background: "transparent",
       alignItems: "center", justifyContent: "center", padding: "clamp(0px, 3vw, 28px)",
       background: "rgba(0,0,0,.78)", backdropFilter: "blur(8px)"
     });
@@ -213,7 +213,7 @@ function openAuthPanel(url, title) {
       border: "1px solid #3a3a3a", borderRadius: "999px", background: "#1b1b1b",
       color: "#f5f5f5", padding: "8px 14px", font: "600 12px system-ui, sans-serif", cursor: "pointer"
     });
-    close.addEventListener("click", () => { authPanel.hidden = true; document.body.style.overflow = ""; });
+    close.addEventListener("click", () => { authPanel.close(); document.body.style.overflow = ""; });
     bar.append(heading, close);
     authFrame = document.createElement("iframe");
     authFrame.title = "ODA secure account and dashboard";
@@ -223,22 +223,18 @@ function openAuthPanel(url, title) {
     panel.append(bar, authFrame);
     authPanel.append(panel);
     document.body.append(authPanel);
-    authPanel.addEventListener("click", event => { if (event.target === authPanel) { authPanel.hidden = true; document.body.style.overflow = ""; } });
+    authPanel.addEventListener("click", event => { const rect = authPanel.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) authPanel.close(); });
+    authPanel.addEventListener("close", () => { document.body.style.overflow = ""; });
   }
   authPanel.querySelector("[data-auth-panel-title]").textContent = title;
   if (authFrameUrl !== url) { authFrameUrl = url; authFrame.src = url; }
-  authPanel.hidden = false;
+  if (!authPanel.open) authPanel.showModal();
   document.body.style.overflow = "hidden";
-  const restoreOverflow = () => {
-    if (!authPanel || !authPanel.hidden) return;
-    document.body.style.overflow = "";
-  };
-  authPanel.addEventListener("transitionend", restoreOverflow, { once: true });
   authFrame.focus();
 }
 document.addEventListener("keydown", event => {
   if (event.key === "Escape" && authPanel && !authPanel.hidden) {
-    authPanel.hidden = true; document.body.style.overflow = "";
+    authPanel.close(); document.body.style.overflow = "";
   }
 });
 
