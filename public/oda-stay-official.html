@@ -92,6 +92,11 @@ header{grid-template-columns:auto 1fr;padding:16px}nav{grid-row:2;grid-column:1/
 .step{border-left:0;border-top:1px solid var(--line)}.blk{padding:64px 20px}.media{height:260px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* In-page ODA authentication panels */
+.oda-flow-card{max-height:min(78vh,760px);overflow:auto;width:min(92vw,520px);margin:0 auto;padding:clamp(18px,4vw,30px)}
+.oda-flow-card h2{margin:0 0 8px}.oda-flow-help{line-height:1.55;opacity:.82;margin:0 0 18px}.oda-flow-card form{display:grid;gap:12px}.oda-flow-card label{display:grid;gap:6px}.oda-flow-card .msg{min-height:1.2em}.oda-flow-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}.oda-check{display:flex!important;align-items:center;gap:10px}.oda-check input{width:auto}
+#auth{max-width:min(94vw,600px);max-height:90vh;overflow:auto}
 </style>
 <script>document.documentElement.classList.add("js")</script></head>
 <body>
@@ -149,254 +154,209 @@ header{grid-template-columns:auto 1fr;padding:16px}nav{grid-row:2;grid-column:1/
   <div><h4>Legal</h4><button data-go="privacyUrl">Privacy Policy</button><button data-go="termsUrl">Terms of Service</button></div></div>
   <p class="copy">© <span id="year"></span> 585 Media Group Limited. All rights reserved.</p>
 </footer>
-<dialog id="auth" aria-label="Login or sign up">
-<div class="tabs"><button class="pill" data-tab="login">Login</button><button class="pill" data-tab="signup">Sign Up</button><button class="pill" id="x" aria-label="Close" style="margin-left:auto">✕</button></div>
-<div id="loginSlot"></div>
-<form class="card" id="reg">
-<label>Business name<input class="field" name="business" required autocomplete="organization"></label>
-<label>Property type<select class="field" name="type" required><option value="">Choose one</option><option>Hotel</option><option>Lodge</option><option>Airbnb</option><option>Other accommodation</option></select></label>
-<label>Your full name<input class="field" name="name" required autocomplete="name"></label>
-<label>Business email<input class="field" name="email" type="email" required></label>
-<label>Telephone<input class="field" name="phone" type="tel" required autocomplete="tel"></label>
-<p class="msg" role="status">You will set your PIN after phone verification in ODA's secure onboarding flow.</p>
-<button class="pill main" style="width:100%">Create account</button>
-<div class="msg" id="regMsg" role="status"></div>
-</form>
+<dialog id="auth" aria-label="ODA Stay account">
+  <div class="tabs"><button class="pill" data-tab="login" type="button">Login</button><button class="pill" data-tab="signup" type="button">Sign Up</button><button class="pill" id="x" aria-label="Close" type="button" style="margin-left:auto">✕</button></div>
+  <div id="flowHost"></div>
 </dialog>
 <dialog id="note"><p id="noteText"></p><form method="dialog" style="all:unset"><button class="btn solid">Close</button></form></dialog>
 <script>
-/* INTEGRATION: connect these to the existing ODA Stay system.
-   signInWithPin({email,pin}) must call the official auth, resolve with {redirectUrl}
-   and reject with an Error whose message is safe to show the user.
-   registerBusiness(details) must call the official onboarding and work the same way. */
-const CONFIG = Object.assign({
-  apiBaseUrl: "https://oda-business-center-qa.onrender.com",
-  signInWithPin: null, registerBusiness: null,
-  forgotPinUrl: "",
-  staffQrUrl: "", checkInUrl: "", askTariq: null, connectWhatsApp: null,
-  privacyUrl: "", termsUrl: ""
-}, window.ODA_STAY_CONFIG);
-const API_BASE_URL = new URL(CONFIG.apiBaseUrl, location.href).origin;
-CONFIG.forgotPinUrl = CONFIG.forgotPinUrl || API_BASE_URL + "/dashboard?setup=reset";
+/* Official ODA Stay in-page authentication and onboarding. */
+(function(){
+"use strict";
+var API="https://oda-business-center-qa.onrender.com";
+var flow={view:"PUBLIC",tab:"login",phone:"",name:"",email:"",sessionId:"",authorizationToken:"",otpChallengeId:"",purpose:"",businessId:"",user:null,overview:null,busy:false};
+var host=document.getElementById("flowHost"), auth=document.getElementById("auth"), note=document.getElementById("note");
+var safeSessionId="";
+try{ safeSessionId=localStorage.getItem("oda-onboarding-session")||""; }catch(_){}
+flow.sessionId=safeSessionId;
 
-let authPanel = null, authFrame = null, authFrameUrl = "";
-function openAuthPanel(url, title) {
-  if (!authPanel) {
-    authPanel = document.createElement("dialog");
-    authPanel.className = "oda-auth-panel";
-    authPanel.setAttribute("role", "dialog");
-    authPanel.setAttribute("aria-modal", "true");
-    authPanel.setAttribute("aria-label", "ODA account");
-    Object.assign(authPanel.style, {
-      position: "fixed", inset: "0", zIndex: "2147483000", display: "flex", width: "100vw", height: "100dvh", border: "0", padding: "0", margin: "0", maxWidth: "none", maxHeight: "none", background: "transparent",
-      alignItems: "center", justifyContent: "center", padding: "clamp(0px, 3vw, 28px)",
-      background: "rgba(0,0,0,.78)", backdropFilter: "blur(8px)"
-    });
-    const panel = document.createElement("section");
-    Object.assign(panel.style, {
-      width: "min(1160px, 100%)", height: "min(900px, 96dvh)", display: "flex",
-      flexDirection: "column", overflow: "hidden", borderRadius: "22px",
-      border: "1px solid rgba(255,255,255,.15)", background: "#111",
-      boxShadow: "0 24px 90px rgba(0,0,0,.65)"
-    });
-    const bar = document.createElement("header");
-    Object.assign(bar.style, {
-      minHeight: "54px", display: "flex", alignItems: "center", justifyContent: "space-between",
-      gap: "12px", padding: "8px 16px", color: "#f5f5f5", borderBottom: "1px solid #292929",
-      font: "600 14px system-ui, sans-serif"
-    });
-    const heading = document.createElement("span");
-    heading.dataset.authPanelTitle = "true";
-    const close = document.createElement("button");
-    close.type = "button"; close.textContent = "Close"; close.setAttribute("aria-label", "Close ODA account panel");
-    Object.assign(close.style, {
-      border: "1px solid #3a3a3a", borderRadius: "999px", background: "#1b1b1b",
-      color: "#f5f5f5", padding: "8px 14px", font: "600 12px system-ui, sans-serif", cursor: "pointer"
-    });
-    close.addEventListener("click", () => { authPanel.close(); document.body.style.overflow = ""; });
-    bar.append(heading, close);
-    authFrame = document.createElement("iframe");
-    authFrame.title = "ODA secure account and dashboard";
-    authFrame.setAttribute("allow", "clipboard-read; clipboard-write");
-    authFrame.setAttribute("referrerpolicy", "strict-origin");
-    Object.assign(authFrame.style, { flex: "1", width: "100%", minHeight: "0", border: "0", background: "#111" });
-    panel.append(bar, authFrame);
-    authPanel.append(panel);
-    document.body.append(authPanel);
-    authPanel.addEventListener("click", event => { const rect = authPanel.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) authPanel.close(); });
-    authPanel.addEventListener("close", () => { document.body.style.overflow = ""; });
-  }
-  authPanel.querySelector("[data-auth-panel-title]").textContent = title;
-  if (authFrameUrl !== url) { authFrameUrl = url; authFrame.src = url; }
-  if (!authPanel.open) authPanel.showModal();
-  document.body.style.overflow = "hidden";
-  authFrame.focus();
+function el(id){return document.getElementById(id);}
+function sayNote(message){el("noteText").textContent=message;note.showModal();}
+function escAttr(value){return String(value||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function setView(view){flow.view=view;render();}
+function showMessage(message,kind){var node=host.querySelector("[data-message]");if(node){node.textContent=message||"";node.className="msg "+(kind||"");}}
+function busy(value){flow.busy=!!value;host.querySelectorAll("button[type=submit]").forEach(function(b){b.disabled=flow.busy;});}
+function formMarkup(title,description,fields,submit,secondary){
+ var html='<section class="card oda-flow-card"><h2>'+title+'</h2><p class="oda-flow-help">'+description+'</p><form data-flow-form>';
+ fields.forEach(function(f){
+   html+='<label>'+f.label;
+   if(f.type==="select"){
+     html+='<select class="field" name="'+f.name+'" '+(f.required?"required":"")+'><option value="">Choose one</option>'+f.options.map(function(o){return '<option value="'+escAttr(o[0])+'">'+o[1]+'</option>';}).join("")+'</select>';
+   }else{
+     html+='<input class="field" name="'+f.name+'" type="'+(f.type||"text")+'" '+(f.required?"required ":"")+(f.autocomplete?'autocomplete="'+f.autocomplete+'" ':'')+(f.inputmode?'inputmode="'+f.inputmode+'" ':'')+(f.pattern?'pattern="'+f.pattern+'" ':'')+(f.maxlength?'maxlength="'+f.maxlength+'" ':'')+(f.min?'min="'+f.min+'" ':'')+'></label>';
+     return;
+   }
+   html+='</label>';
+ });
+ html+='<div class="msg" data-message role="status" aria-live="polite"></div><button class="pill main" type="submit" style="width:100%">'+submit+'</button></form>';
+ if(secondary){html+='<div class="oda-flow-actions">'+secondary+'</div>';}
+ html+='</section>';return html;
 }
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && authPanel && !authPanel.hidden) {
-    authPanel.close(); document.body.style.overflow = "";
-  }
-});
-
-async function odaRequest(path, body) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 20000);
-  try {
-    const response = await fetch(API_BASE_URL + path, {
-      method: "POST",
-      credentials: "include",
-      cache: "no-store",
-      headers: { Accept: "application/json", "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-      signal: controller.signal
-    });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok || result.success !== true) {
-      const messages = {
-        INVALID_CREDENTIALS: "Business email or PIN is incorrect.",
-        PIN_TEMPORARILY_LOCKED: "Too many attempts. Try again after the lock expires or reset your PIN.",
-        ORIGIN_DENIED: "This website could not be verified by ODA. Open the official ODA Stay website and try again."
-      };
-      const error = new Error(messages[result.code] || result.message || "ODA could not complete the request.");
-      error.code = result.code || "ODA_API_ERROR";
-      throw error;
-    }
-    return result;
-  } catch (error) {
-    if (error.name === "AbortError") throw new Error("ODA took too long to respond. Check your connection and retry.");
-    if (error instanceof TypeError) throw new Error("ODA could not be reached. Check your connection and retry.");
-    throw error;
-  } finally { clearTimeout(timer); }
+function actionButton(action,label){return '<button class="link" type="button" data-action="'+action+'">'+label+'</button>';}
+function render(){
+ if(!host)return;
+ var m="ODA Stay";
+ if(flow.view==="PUBLIC"){host.innerHTML='<section class="card oda-flow-card"><h2>ODA Stay</h2><p class="oda-flow-help">Sign in or create an account to continue.</p><button class="pill main" type="button" data-action="login" style="width:100%">Login</button><button class="pill" type="button" data-action="signup" style="width:100%;margin-top:10px">Sign Up</button></section>';return;}
+ if(flow.view==="LOGIN"){host.innerHTML=formMarkup("Welcome back","Sign in with your registered phone or email and six-digit PIN.",[{name:"identifier",label:"Phone number or business email",required:true,autocomplete:"username"},{name:"pin",label:"Six-digit PIN",type:"password",inputmode:"numeric",pattern:"[0-9]{6}",maxlength:"6",required:true,autocomplete:"current-password"}],"Continue",actionButton("forgot","Forgot PIN?")+" "+actionButton("signup","Create an account"));return;}
+ if(flow.view==="SIGNUP"){host.innerHTML=formMarkup("Create your ODA Stay account","We will verify your phone before starting or resuming onboarding.",[{name:"name",label:"Your full name",required:true,autocomplete:"name"},{name:"email",label:"Business email",type:"email",required:true,autocomplete:"email"},{name:"phone",label:"Telephone",type:"tel",required:true,autocomplete:"tel"}],"Continue to phone verification",actionButton("login","Already have an account? Login"));return;}
+ if(flow.view==="OTP_VERIFICATION"){host.innerHTML=formMarkup("Verify your phone","Enter the real one-time code sent by ODA. The code is used only for this request.",[{name:"code",label:"One-time code",type:"text",inputmode:"numeric",maxlength:"8",required:true,autocomplete:"one-time-code"}],"Verify code",actionButton("resend-signup","Resend code")+" "+actionButton("signup","Back"));return;}
+ if(flow.view==="BUSINESS_ONBOARDING"){
+  var step=flow.step||"VALUE_EXPERIENCE";
+  if(step==="VALUE_EXPERIENCE"){host.innerHTML='<section class="card oda-flow-card"><h2>Business onboarding</h2><p class="oda-flow-help">Your phone is verified. Continue to the business details required by ODA.</p><div class="msg" data-message role="status"></div><form data-flow-form><button class="pill main" type="submit" style="width:100%">Continue</button></form>'+actionButton("logout","Cancel")+'</section>';return;}
+  if(step==="BUSINESS_OWNER"){host.innerHTML=formMarkup("Business details","Enter the details requested for the verified business onboarding session.",[{name:"businessName",label:"Business name",required:true,autocomplete:"organization"},{name:"businessType",label:"Property type",type:"select",required:true,options:[["Hotel","Hotel"],["Lodge","Lodge"],["Airbnb","Airbnb"],["Other accommodation","Other accommodation"]]},{name:"region",label:"Region",required:true},{name:"district",label:"District",required:true},{name:"ward",label:"Ward",required:true},{name:"street",label:"Street",required:true},{name:"buildingName",label:"Building name",required:false},{name:"houseNumber",label:"House number",required:false},{name:"postcode",label:"Postcode",required:false},{name:"nida",label:"NIDA number",required:true},{name:"tin",label:"TIN",required:true}],"Save and continue",actionButton("cancel-onboarding","Cancel"));return;}
+  if(step==="LIPA_NUMBERS"){host.innerHTML=formMarkup("Payment number","Add the actual business payment number and its provider.",[{name:"lipaNumber",label:"Lipa number",required:true},{name:"displayName",label:"Display name",required:true},{name:"provider",label:"Provider",type:"select",required:true,options:[["mpesa","M-Pesa"],["tigopesa","Tigo Pesa"],["airtelmoney","Airtel Money"],["halopesa","HaloPesa"],["bank","Bank"]] }],"Save and continue",actionButton("cancel-onboarding","Cancel"));return;}
+  if(step==="SHOPS"){host.innerHTML=formMarkup("Business branch","Enter the first real branch for this business.",[{name:"shopName",label:"Branch name",required:true},{name:"code",label:"Branch code",required:true},{name:"shopPhone",label:"Branch phone",type:"tel",required:true},{name:"shopEmail",label:"Branch email",type:"email",required:false},{name:"region",label:"Region",required:true},{name:"district",label:"District",required:true},{name:"ward",label:"Ward",required:true},{name:"street",label:"Street",required:true}],"Save and continue",actionButton("cancel-onboarding","Cancel"));return;}
+  if(step==="LANGUAGES"){host.innerHTML='<section class="card oda-flow-card"><h2>Languages</h2><p class="oda-flow-help">Select the languages your business will use.</p><form data-flow-form><label class="oda-check"><input type="checkbox" name="en" checked> English</label><label class="oda-check"><input type="checkbox" name="sw"> Kiswahili</label><div class="msg" data-message role="status"></div><button class="pill main" type="submit" style="width:100%">Save and review</button></form></section>';return;}
+  if(step==="REVIEW"){host.innerHTML='<section class="card oda-flow-card"><h2>Review onboarding</h2><p class="oda-flow-help">Submit the details you entered to ODA. Account completion will be shown only after the backend confirms it.</p><div class="msg" data-message role="status"></div><form data-flow-form><button class="pill main" type="submit" style="width:100%">Submit business onboarding</button></form></section>';return;}
+ }
+ if(flow.view==="PIN_SETUP_START"){host.innerHTML='<section class="card oda-flow-card"><h2>Secure your account</h2><p class="oda-flow-help">Request a real verification code to set your six-digit PIN.</p><div class="msg" data-message role="status"></div><form data-flow-form><button class="pill main" type="submit" style="width:100%">Send verification code</button></form></section>';return;}
+ if(flow.view==="PIN_SETUP_OTP"||flow.view==="PIN_RECOVERY_OTP"){host.innerHTML=formMarkup("Verify your phone","Enter the one-time code sent by ODA.",[{name:"code",label:"One-time code",inputmode:"numeric",maxlength:"8",required:true,autocomplete:"one-time-code"}],"Verify code",actionButton("resend-pin","Resend code"));return;}
+ if(flow.view==="PIN_SET"){host.innerHTML=formMarkup("Set a new PIN","Choose a six-digit PIN. It is sent directly to ODA and is never stored in this browser.",[{name:"pin",label:"New six-digit PIN",type:"password",inputmode:"numeric",pattern:"[0-9]{6}",maxlength:"6",required:true,autocomplete:"new-password"},{name:"confirm",label:"Confirm PIN",type:"password",inputmode:"numeric",pattern:"[0-9]{6}",maxlength:"6",required:true,autocomplete:"new-password"}],"Save PIN");return;}
+ if(flow.view==="PIN_RECOVERY"){host.innerHTML=formMarkup("Forgot PIN","Request a recovery code through an available channel.",[{name:"phone",label:"Registered phone number",type:"tel",required:true,autocomplete:"tel"},{name:"channel",label:"Recovery channel",type:"select",required:true,options:[["sms","SMS"],["email","Email"]]},{name:"email",label:"Registered email (when using email)",type:"email",required:false,autocomplete:"email"}],"Send recovery code",actionButton("login","Back to login"));return;}
+ if(flow.view==="AUTHENTICATED_DASHBOARD"){
+  var user=flow.user||{}, businesses=Array.isArray(user.businesses)?user.businesses:[];
+  host.innerHTML='<section class="card oda-flow-card"><h2>Your ODA Stay dashboard</h2><p class="oda-flow-help" id="dashboardWelcome"></p><div id="dashboardBody"></div><div class="msg" data-message role="status"></div><button class="pill" type="button" data-action="logout">Log out</button></section>';
+  el("dashboardWelcome").textContent="Authenticated session confirmed for "+(user.name||"your account")+".";
+  var body=el("dashboardBody");
+  businesses.forEach(function(b){var p=document.createElement("p");p.textContent=(b.business_name||b.name||"Business")+" · "+(b.status||"");body.appendChild(p);});
+  if(flow.overview){Object.keys(flow.overview).forEach(function(k){var p=document.createElement("p");p.textContent=k.replace(/_/g," ")+": "+String(flow.overview[k]);body.appendChild(p);});}
+  return;
+ }
+ host.innerHTML='<section class="card oda-flow-card"><p>Loading your account…</p></section>';
 }
-
-CONFIG.signInWithPin = async ({ email, pin }) => {
-  const result = await odaRequest("/api/dashboard/auth/login-pin", { email, pin });
-  if (!result.redirectUrl) throw new Error("ODA did not provide a dashboard destination.");
-  const destination = new URL(result.redirectUrl, API_BASE_URL);
-  if (destination.origin !== API_BASE_URL) throw new Error("ODA returned an invalid dashboard destination.");
-  return { redirectUrl: destination.toString() };
-};
-
-let signupPayload = null;
-CONFIG.registerBusiness = details => {
-  if (authFrame && authFrameUrl === API_BASE_URL + "/stay/signup?entry=stay") {
-    openAuthPanel(authFrameUrl, "Create your ODA Stay account");
-    throw new Error("Your ODA signup is already open here. Continue the current verification to avoid a duplicate request.");
-  }
-  signupPayload = {
-    phone: String(details.phone || "").trim(),
-    email: String(details.email || "").trim().toLowerCase(),
-    owner: String(details.name || "").trim(),
-    business: String(details.business || "").trim(),
-    propertyType: String(details.type || "").trim()
-  };
-  openAuthPanel(API_BASE_URL + "/stay/signup?entry=stay", "Create your ODA Stay account");
-  return { opened: true };
-};
-
-window.addEventListener("message", event => {
-  if (event.origin !== API_BASE_URL || !authFrame || event.source !== authFrame.contentWindow) return;
-  if (event.data?.type === "ODA_STAY_SIGNUP_READY" && signupPayload) {
-    authFrame.contentWindow.postMessage({ type: "ODA_STAY_SIGNUP_PREFILL", payload: signupPayload }, API_BASE_URL);
-    signupPayload = null;
-  } else if (event.data?.type === "ODA_STAY_SIGNUP_COMPLETE") {
-    const out = $("regMsg");
-    if (out) {
-      out.textContent = "ODA confirmed that onboarding was submitted. Continue any remaining verification in this panel.";
-      out.className = "msg ok";
-    }
-  }
-});
-
-const $ = id => document.getElementById(id);
-const pin = $("pin"), email = $("email"), boxes = [...document.querySelectorAll(".pin span")];
-
-function paint(){
-  pin.value = pin.value.replace(/\D/g, "").slice(0, 6);
-  boxes.forEach((b, i) => {
-    b.textContent = i < pin.value.length ? "•" : "";
-    b.className = i === Math.min(pin.value.length, 5) ? "on" : "";
-  });
+async function request(path,method,body,token){
+ var controller=new AbortController(), timer=setTimeout(function(){controller.abort();},20000);
+ try{
+  var headers={"Accept":"application/json","Content-Type":"application/json"};
+  if(token)headers.Authorization="Bearer "+token;
+  var response=await fetch(API+path,{method:method||"GET",credentials:"include",headers:headers,body:body===undefined?undefined:JSON.stringify(body),signal:controller.signal});
+  var data={};try{data=await response.json();}catch(_){}
+  if(!response.ok||data.success===false)throw new Error(data.message||data.error||("ODA request failed ("+response.status+")."));
+  return data;
+ }catch(error){if(error.name==="AbortError")throw new Error("The request timed out. Your backend state was not confirmed; retry safely.");if(error instanceof TypeError)throw new Error("ODA could not be reached. Check your connection and retry.");throw error;}
+ finally{clearTimeout(timer);}
 }
-function say(text, type = ""){ $("msg").textContent = text; $("msg").className = "msg " + type; }
-pin.addEventListener("input", () => { paint(); say(""); });
-$("clear").onclick = () => { pin.value = ""; paint(); say(""); pin.focus(); };
-
-$("access").addEventListener("submit", async e => {
-  e.preventDefault();
-  if (!email.value.trim() || !email.validity.valid) { say("Enter a valid business email.", "err"); return email.focus(); }
-  if (pin.value.length !== 6) { say("Enter all six digits of your PIN.", "err"); return pin.focus(); }
-  if (!CONFIG.signInWithPin) return say("Sign-in is not connected on this website yet.", "err");
-  $("submit").disabled = true; $("submit").textContent = "Checking…";
-  try {
-    const result = await CONFIG.signInWithPin({ email: email.value.trim(), pin: pin.value });
-    say("Signed in. Opening your account…", "ok");
-    if (result && result.redirectUrl) openAuthPanel(result.redirectUrl, "ODA Stay dashboard");
-  } catch (err) {
-    say(err.message || "We could not sign you in. Try again.", "err");
-  }
-  pin.value = ""; paint();
-  $("submit").disabled = false; $("submit").textContent = "Continue";
-});
-
-document.querySelectorAll("[data-go]").forEach(el => el.addEventListener("click", () => {
-  const key = el.dataset.go;
-  if (key === "forgotPinUrl" && CONFIG[key]) return openAuthPanel(CONFIG[key], "Reset your ODA PIN");
-  if (CONFIG[key]) return window.open(CONFIG[key], "_blank", "noopener");
-  $("noteText").textContent = el.textContent.replace("?", "") + " is not available on this website yet. Contact oda.sales@585media.co.tz or +255 714 950 854.";
-  $("note").showModal();
-}));
-
-$("year").textContent = new Date().getFullYear();
-
-// One login form: it sits in the hero and moves into the dialog when Login is opened.
-const auth = $("auth"), access = $("access"), reg = $("reg");
-function tab(name){
-  $("loginSlot").hidden = name !== "login";
-  reg.hidden = name !== "signup";
-  auth.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === name));
+function normalizePhone(phone){var d=String(phone||"").replace(/\D/g,"");if(d.indexOf("00")===0)d=d.slice(2);if(/^0[67]\d{8}$/.test(d))d="255"+d.slice(1);if(/^2550[67]\d{8}$/.test(d))d="255"+d.slice(4);if(!/^255[67]\d{8}$/.test(d))throw new Error("Enter a valid Tanzania mobile number.");return "+"+d;}
+function b64url(bytes){var s="";new Uint8Array(bytes).forEach(function(v){s+=String.fromCharCode(v);});return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");}
+function dbIdentity(){
+ return new Promise(function(resolve,reject){var req=indexedDB.open("oda-device-identity",1);req.onupgradeneeded=function(){req.result.createObjectStore("identity");};req.onsuccess=function(){var db=req.result,read=db.transaction("identity","readonly").objectStore("identity").get("primary");read.onsuccess=function(){resolve({db:db,value:read.result||null});};read.onerror=function(){reject(read.error);};};req.onerror=function(){reject(req.error);};});
 }
-document.querySelectorAll("[data-auth]").forEach(b => b.onclick = () => {
-  $("loginSlot").append(access); tab(b.dataset.auth); auth.showModal();
+async function deviceIdentity(){
+ if(!window.isSecureContext||!crypto.subtle||!window.indexedDB)throw new Error("Secure device verification is unavailable in this browser.");
+ var item=await dbIdentity();if(item.value&&item.value.deviceId&&item.value.privateKey&&item.value.publicKey)return item.value;
+ var pair=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]);
+ var pub=await crypto.subtle.exportKey("jwk",pair.publicKey),pr=await crypto.subtle.exportKey("jwk",pair.privateKey);
+ var priv=await crypto.subtle.importKey("jwk",pr,{name:"ECDSA",namedCurve:"P-256"},false,["sign"]);
+ Object.keys(pr).forEach(function(k){delete pr[k];});
+ var identity={deviceId:crypto.randomUUID(),publicKey:pub,privateKey:priv};
+ await new Promise(function(resolve,reject){var tx=item.db.transaction("identity","readwrite");tx.objectStore("identity").put(identity,"primary");tx.oncomplete=resolve;tx.onerror=function(){reject(tx.error);};});
+ return identity;
+}
+async function proveDevice(phone){
+ var id=await deviceIdentity();
+ var c=await request("/api/user-security/device/challenge","POST",{phone:phone,deviceId:id.deviceId,publicKey:id.publicKey});
+ var msg=new TextEncoder().encode(c.challengeId+"."+c.nonce+"."+phone);
+ var sig=await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},id.privateKey,msg);
+ await request("/api/user-security/device/verify","POST",{phone:phone,deviceId:id.deviceId,challengeId:c.challengeId,nonce:c.nonce,signature:b64url(sig)});
+}
+function stepOf(data){return data.currentStep||data.current_step||(data.session&&data.session.currentStep)||(data.session&&data.session.current_step)||"VALUE_EXPERIENCE";}
+function setSession(data){var id=data.sessionId||data.session_id||(data.session&&data.session.id);if(id){flow.sessionId=id;try{localStorage.setItem("oda-onboarding-session",id);}catch(_){}}if(data.businessId)flow.businessId=data.businessId;flow.step=stepOf(data);}
+async function beginOnboarding(){
+ var started=await request("/api/onboarding/business/start","POST",{name:flow.name,phone:flow.phone,email:flow.email},flow.authorizationToken);
+ setSession(started);
+ var state=await request("/api/onboarding/business/"+encodeURIComponent(flow.sessionId),"GET",undefined,flow.authorizationToken);
+ setSession(state);flow.view="BUSINESS_ONBOARDING";render();
+}
+async function afterDashboardAuth(){var me=await request("/api/dashboard/me","GET");flow.user=me.user||me;var businesses=Array.isArray(flow.user.businesses)?flow.user.businesses:[];if(businesses.length){var id=businesses[0].business_id||businesses[0].id;if(id){try{var ov=await request("/api/dashboard/overview?businessId="+encodeURIComponent(id),"GET");flow.overview=ov.overview||ov.data||null;}catch(_){flow.overview=null;}}}flow.view="AUTHENTICATED_DASHBOARD";render();}
+async function sendPinCode(purpose,channel,email){
+ var result=await request("/api/dashboard/auth/request-code","POST",{phone:flow.phone,purpose:purpose,channel:channel||"sms",email:email||undefined});
+ flow.pinPurpose=purpose;flow.pinChannel=channel||"sms";flow.view=purpose==="reset"?"PIN_RECOVERY_OTP":"PIN_SETUP_OTP";render();showMessage(result.message||"Verification code requested.","ok");
+}
+function formData(form){return Object.fromEntries(new FormData(form).entries());}
+async function submitForm(form){
+ var data=formData(form),v=flow.view;busy(true);
+ try{
+  if(v==="SIGNUP"){
+   flow.name=data.name.trim();flow.email=data.email.trim();flow.phone=normalizePhone(data.phone);
+   await proveDevice(flow.phone);
+   var otp=await request("/api/user-security/otp/request","POST",{phone:flow.phone,deviceId:(await deviceIdentity()).deviceId,codeType:1});
+   flow.otpChallengeId=otp.challengeId;flow.purpose="signup";flow.view="OTP_VERIFICATION";render();showMessage(otp.message||"Code requested. Check your phone.","ok");
+  }else if(v==="OTP_VERIFICATION"){
+   var identity=await deviceIdentity();
+   var verified=await request("/api/user-security/otp/verify","POST",{phone:flow.phone,deviceId:identity.deviceId,challengeId:flow.otpChallengeId,codeType:1,code:data.code.trim()});
+   if(!verified.authorizationToken)throw new Error("ODA did not confirm onboarding authorization.");
+   flow.authorizationToken=verified.authorizationToken;
+   if(verified.registrationAllowed===false)throw new Error("ODA has not authorized registration for this phone.");
+   await beginOnboarding();
+  }else if(v==="LOGIN"){
+   var ident=data.identifier.trim(),payload={pin:data.pin};
+   if(ident.indexOf("@")>=0)payload.email=ident;else payload.phone=normalizePhone(ident);
+   await request("/api/dashboard/auth/login-pin","POST",payload);
+   await afterDashboardAuth();
+  }else if(v==="PIN_RECOVERY"){
+   flow.phone=normalizePhone(data.phone);await sendPinCode("reset",data.channel,data.email.trim());
+  }else if(v==="PIN_SETUP_START"){
+   await sendPinCode("setup","sms","");
+  }else if(v==="PIN_SETUP_OTP"||v==="PIN_RECOVERY_OTP"){
+   var verifiedPin=await request("/api/dashboard/auth/verify-code","POST",{phone:flow.phone,purpose:flow.pinPurpose,code:data.code.trim()});
+   if(verifiedPin.success!==true)throw new Error("ODA did not verify the code.");
+   flow.view="PIN_SET";render();
+  }else if(v==="PIN_SET"){
+   if(data.pin!==data.confirm)throw new Error("The two PIN entries do not match.");
+   await request("/api/dashboard/auth/set-pin","POST",{pin:data.pin});
+   await afterDashboardAuth();
+  }else if(v==="BUSINESS_ONBOARDING"){
+   var step=flow.step;
+   if(step==="VALUE_EXPERIENCE"){
+    await request("/api/onboarding/business/"+encodeURIComponent(flow.sessionId)+"/value-experience","PATCH",{},flow.authorizationToken);
+    flow.step="BUSINESS_OWNER";render();
+   }else if(step==="BUSINESS_OWNER"){
+    var owner={businessName:data.businessName.trim(),businessType:data.businessType,region:data.region.trim(),district:data.district.trim(),ward:data.ward.trim(),street:data.street.trim(),buildingName:data.buildingName.trim(),houseNumber:data.houseNumber.trim(),postcode:data.postcode.trim(),nida:data.nida.trim(),tin:data.tin.trim()};
+    var saved=await request("/api/onboarding/business/"+encodeURIComponent(flow.sessionId)+"/business-owner","PATCH",owner,flow.authorizationToken);
+    flow.step=stepOf(saved);render();
+   }else if(step==="LIPA_NUMBERS"){
+    var lipa={lipaNumbers:[{lipaNumber:data.lipaNumber.trim(),displayName:data.displayName.trim(),provider:data.provider,isDefault:true}]};
+    var savedLipa=await request("/api/onboarding/business/"+encodeURIComponent(flow.sessionId)+"/lipa-numbers","PATCH",lipa,flow.authorizationToken);flow.step=stepOf(savedLipa);render();
+   }else if(step==="SHOPS"){
+    var shop={shops:[{name:data.shopName.trim(),code:data.code.trim(),phone:normalizePhone(data.shopPhone),email:data.shopEmail.trim(),region:data.region.trim(),district:data.district.trim(),ward:data.ward.trim(),street:data.street.trim()}]};
+    var savedShop=await request("/api/onboarding/business/"+encodeURIComponent(flow.sessionId)+"/shops","PATCH",shop,flow.authorizationToken);flow.step=stepOf(savedShop);render();
+   }else if(step==="LANGUAGES"){
+    var languages=[];if(form.elements.en.checked)languages.push({code:"en",name:"English",isPrimary:true});if(form.elements.sw.checked)languages.push({code:"sw",name:"Kiswahili",isPrimary:languages.length===0});if(!languages.length)throw new Error("Select at least one language.");
+    var savedLang=await request("/api/onboarding/business/"+encodeURIComponent(flow.sessionId)+"/languages","PATCH",{languages:languages},flow.authorizationToken);flow.step=stepOf(savedLang);render();
+   }else if(step==="REVIEW"){
+    var result=await request("/api/onboarding/business/"+encodeURIComponent(flow.sessionId)+"/submit","POST",{},flow.authorizationToken);
+    if(stepOf(result)!=="SUBMITTED")throw new Error("ODA has not confirmed business onboarding completion.");
+    flow.view="PIN_SETUP_START";render();
+   }else throw new Error("The backend returned an unsupported onboarding step: "+step);
+  }
+ }catch(error){showMessage(error.message||"Request failed. Your progress is not confirmed; retry or resume with phone verification.","err");}
+ finally{busy(false);}
+}
+host.addEventListener("submit",function(event){if(!event.target.matches("[data-flow-form]"))return;event.preventDefault();submitForm(event.target);});
+host.addEventListener("click",async function(event){
+ var button=event.target.closest("[data-action]");if(!button)return;var action=button.dataset.action;
+ if(action==="login"){flow.tab="login";flow.view="LOGIN";render();}
+ else if(action==="signup"){flow.tab="signup";flow.view="SIGNUP";render();}
+ else if(action==="forgot"){flow.view="PIN_RECOVERY";render();}
+ else if(action==="cancel-onboarding"){flow.authorizationToken="";flow.view="PUBLIC";render();}
+ else if(action==="resend-signup"){
+   try{busy(true);var id=await deviceIdentity();var out=await request("/api/user-security/otp/request","POST",{phone:flow.phone,deviceId:id.deviceId,codeType:1});flow.otpChallengeId=out.challengeId;showMessage(out.message||"A new code was requested.","ok");}catch(e){showMessage(e.message,"err");}finally{busy(false);}
+ }else if(action==="resend-pin"){try{busy(true);var out=await request("/api/dashboard/auth/request-code","POST",{phone:flow.phone,purpose:flow.pinPurpose,channel:flow.pinChannel});showMessage(out.message||"A new code was requested.","ok");}catch(e){showMessage(e.message,"err");}finally{busy(false);}}
+ else if(action==="logout"){try{await request("/api/dashboard/auth/logout","POST",{});flow.user=null;flow.overview=null;flow.authorizationToken="";flow.view="PUBLIC";render();}catch(e){showMessage(e.message||"ODA could not confirm logout.","err");}}
 });
-auth.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => tab(b.dataset.tab));
-$("x").onclick = () => auth.close();
-auth.addEventListener("close", () => $("pinHome").append(access));
-reg.addEventListener("submit", async e => {
-  e.preventDefault();
-  const out = $("regMsg"), btn = reg.querySelector(".main"), data = Object.fromEntries(new FormData(reg));
-  const show = (t, c) => { out.textContent = t; out.className = "msg " + c; };
-  if (!CONFIG.registerBusiness) return show("Sign-up is not connected yet. Your account has not been created.", "err");
-  btn.disabled = true; show("Opening secure ODA onboarding…", "");
-  try {
-    const result = await CONFIG.registerBusiness(data);
-    if (result && result.opened) show("Secure ODA onboarding is open in this panel. Verify your phone and complete the real onboarding there; your account is not created until ODA confirms submission.", "ok");
-  } catch (err) { show(err.message || "We could not create your account. Try again.", "err"); }
-  btn.disabled = false;
-});
-
-// askTariq(question) resolves with a reply string; connectWhatsApp({phone}) goes through the ODA backend.
-const line = (text, cls) => { const el = document.createElement("p"); el.textContent = text; el.className = cls || ""; $("log").append(el); $("log").scrollTop = 1e6; };
-$("ask").onsubmit = async e => {
-  e.preventDefault(); const q = $("q").value.trim(); if (!q) return;
-  line(q, "me"); $("q").value = "";
-  try { line(CONFIG.askTariq ? await CONFIG.askTariq(q) : "TariqAI is not connected on this website yet."); }
-  catch { line("Tariq could not answer. Try again."); }
-};
-$("wa").onsubmit = async e => {
-  e.preventDefault(); const out = $("waMsg");
-  if (!CONFIG.connectWhatsApp) return out.textContent = "WhatsApp is not connected on this website yet.";
-  out.textContent = "Connecting…";
-  try { await CONFIG.connectWhatsApp({ phone: $("phone").value.trim() }); out.textContent = "Request sent. Check your WhatsApp."; }
-  catch { out.textContent = "We could not connect. Try again."; }
-};
-const io = new IntersectionObserver(es => es.forEach(x => {
-  if (!x.isIntersecting) return; io.unobserve(x.target); x.target.classList.add("in");
-  const n = x.target.querySelector("[data-n]"); if (!n) return;
-  const t0 = performance.now(), step = t => { const k = Math.max(0, Math.min(1, (t - t0) / 1100)); n.textContent = Math.round(n.dataset.n * k).toLocaleString("en"); if (k < 1) requestAnimationFrame(step); };
-  requestAnimationFrame(step);
-}), { threshold: .2 });
-document.querySelectorAll(".rv").forEach(el => io.observe(el));
-paint();
+document.querySelectorAll("[data-auth]").forEach(function(button){button.addEventListener("click",function(){flow.view=button.dataset.auth==="signup"?"SIGNUP":"LOGIN";flow.tab=button.dataset.auth;render();auth.showModal();});});
+document.querySelectorAll("[data-tab]").forEach(function(button){button.addEventListener("click",function(){flow.tab=button.dataset.tab;flow.view=button.dataset.tab==="signup"?"SIGNUP":"LOGIN";render();});});
+document.getElementById("x").addEventListener("click",function(){auth.close();});
+auth.addEventListener("close",function(){flow.authorizationToken="";if(flow.view!=="AUTHENTICATED_DASHBOARD")flow.view="PUBLIC";});
+document.querySelectorAll("[data-go]").forEach(function(button){button.addEventListener("click",function(){var key=button.dataset.go;if(key==="forgotPinUrl"){flow.view="PIN_RECOVERY";render();auth.showModal();return;}var label=button.textContent.replace("?","").trim();sayNote(label+" is not connected to a confirmed ODA backend feature yet.");});});
+document.getElementById("year").textContent=new Date().getFullYear();
+var line=function(text,cls){var p=document.createElement("p");p.textContent=text;p.className=cls||"";document.getElementById("log").appendChild(p);};
+document.getElementById("ask").addEventListener("submit",function(e){e.preventDefault();var q=document.getElementById("q").value.trim();if(!q)return;line(q,"me");line("Tariq AI is not connected to a verified backend API yet.");document.getElementById("q").value="";});
+document.getElementById("wa").addEventListener("submit",function(e){e.preventDefault();sayNote("WhatsApp connection is not connected to a verified ODA backend API yet.");});
+/* Restore only through the HttpOnly session cookie. Never cache a PIN, OTP, authorization token, or session cookie. */
+(async function restore(){
+ try{await afterDashboardAuth();auth.showModal();}catch(_){flow.view="PUBLIC";render();}
+})();
+})();
 </script>
 </body></html>
