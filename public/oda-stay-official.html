@@ -211,7 +211,7 @@ function render(){
  if(!host)return;
  var m="ODA Stay";
  if(flow.view==="PUBLIC"){host.innerHTML='<section class="card oda-flow-card"><h2>ODA Stay</h2><p class="oda-flow-help">Sign in or create an account to continue.</p><button class="pill main" type="button" data-action="login" style="width:100%">Login</button><button class="pill" type="button" data-action="signup" style="width:100%;margin-top:10px">Sign Up</button></section>';return;}
- if(flow.view==="LOGIN"){host.innerHTML=formMarkup("Welcome back","Sign in with your registered phone or email and six-digit PIN.",[{name:"identifier",label:"Phone number or business email",required:true,autocomplete:"username"},{name:"pin",label:"Six-digit PIN",type:"password",inputmode:"numeric",pattern:"[0-9]{6}",maxlength:"6",required:true,autocomplete:"current-password"}],"Continue",actionButton("forgot","Forgot PIN?")+" "+actionButton("signup","Create an account"));return;}
+ if(flow.view==="LOGIN"){host.innerHTML=formMarkup("Welcome back","Sign in with your registered phone or email and six-digit PIN.",[{name:"identifier",label:"Phone number or business email",required:true,autocomplete:"username"},{name:"pin",label:"Six-digit PIN",type:"password",inputmode:"numeric",pattern:"[0-9]{6}",maxlength:"6",required:true,autocomplete:"current-password"}],"Continue",actionButton("forgot","Forgot PIN?")+" "+actionButton("pin-setup","Set up your PIN")+" "+actionButton("signup","Create an account"));return;}
  if(flow.view==="SIGNUP"){host.innerHTML=formMarkup("Create your ODA Stay account","We will verify your phone before starting or resuming onboarding.",[{name:"name",label:"Your full name",required:true,autocomplete:"name"},{name:"phone",label:"Telephone",type:"tel",required:true,autocomplete:"tel"}],"Continue to phone verification",actionButton("login","Already have an account? Login"));return;}
  if(flow.view==="OTP_VERIFICATION"){host.innerHTML=formMarkup("Verify your phone","Enter the real one-time code sent by ODA. The code is used only for this request.",[{name:"code",label:"One-time code",type:"text",inputmode:"numeric",maxlength:"8",required:true,autocomplete:"one-time-code"}],"Verify code",actionButton("resend-signup","Resend code")+" "+actionButton("signup","Back"));return;}
  if(flow.view==="BUSINESS_ONBOARDING"){
@@ -223,7 +223,7 @@ function render(){
   if(step==="LANGUAGES"){host.innerHTML='<section class="card oda-flow-card"><h2>Languages</h2><p class="oda-flow-help">Select the languages your business will use.</p><form data-flow-form><label class="oda-check"><input type="checkbox" name="en" checked> English</label><label class="oda-check"><input type="checkbox" name="sw"> Kiswahili</label><div class="msg" data-message role="status"></div><button class="pill main" type="submit" style="width:100%">Save and review</button></form></section>';return;}
   if(step==="REVIEW"){host.innerHTML='<section class="card oda-flow-card"><h2>Review onboarding</h2><p class="oda-flow-help">Submit the details you entered to ODA. Account completion will be shown only after the backend confirms it.</p><div class="msg" data-message role="status"></div><form data-flow-form><button class="pill main" type="submit" style="width:100%">Submit business onboarding</button></form></section>';return;}
  }
- if(flow.view==="PIN_SETUP_START"){host.innerHTML='<section class="card oda-flow-card"><h2>Secure your account</h2><p class="oda-flow-help">Request a real verification code to set your six-digit PIN.</p><div class="msg" data-message role="status"></div><form data-flow-form><button class="pill main" type="submit" style="width:100%">Send verification code</button></form></section>';return;}
+ if(flow.view==="PIN_SETUP_START"){host.innerHTML=formMarkup("Set up your PIN","Enter the phone number on your active ODA business account. ODA will send a code only if that account is eligible and does not already have a PIN.",[{name:"phone",label:"Registered phone number",type:"tel",required:true,autocomplete:"tel"}],"Send setup code",actionButton("login","Back to login"));if(flow.phone){var setupPhone=host.querySelector('[name="phone"]');if(setupPhone)setupPhone.value=flow.phone;}return;}
  if(flow.view==="PIN_SETUP_OTP"||flow.view==="PIN_RECOVERY_OTP"){host.innerHTML=formMarkup("Verify your phone","Enter the one-time code sent by ODA.",[{name:"code",label:"One-time code",inputmode:"numeric",maxlength:"8",required:true,autocomplete:"one-time-code"}],"Verify code",actionButton("resend-pin","Resend code"));return;}
  if(flow.view==="PIN_SET"){host.innerHTML=formMarkup("Set a new PIN","Choose a six-digit PIN. It is sent directly to ODA and is never stored in this browser.",[{name:"pin",label:"New six-digit PIN",type:"password",inputmode:"numeric",pattern:"[0-9]{6}",maxlength:"6",required:true,autocomplete:"new-password"},{name:"confirm",label:"Confirm PIN",type:"password",inputmode:"numeric",pattern:"[0-9]{6}",maxlength:"6",required:true,autocomplete:"new-password"}],"Save PIN");return;}
  if(flow.view==="PIN_RECOVERY"){host.innerHTML=formMarkup("Forgot PIN","Request a recovery code through an available channel.",[{name:"phone",label:"Registered phone number",type:"tel",required:true,autocomplete:"tel"},{name:"channel",label:"Recovery channel",type:"select",required:true,options:[["sms","SMS"],["email","Email"]]},{name:"email",label:"Registered email (when using email)",type:"email",required:false,autocomplete:"email"}],"Send recovery code",actionButton("login","Back to login"));return;}
@@ -403,6 +403,8 @@ async function submitForm(form){
   }else if(v==="PIN_RECOVERY"){
    flow.phone=normalizePhone(data.phone);await sendPinCode("reset",data.channel,data.email.trim());
   }else if(v==="PIN_SETUP_START"){
+   flow.phone=normalizePhone(data.phone);
+   if(!flow.phone)throw new Error("Weka namba sahihi ya Tanzania.");
    await sendPinCode("setup","sms","");
   }else if(v==="PIN_SETUP_OTP"||v==="PIN_RECOVERY_OTP"){
    var verifiedPin=await request("/api/dashboard/auth/verify-code","POST",{phone:flow.phone,purpose:flow.pinPurpose,code:data.code.trim()});
@@ -448,6 +450,7 @@ host.addEventListener("click",async function(event){
  if(action==="login"){flow.tab="login";flow.view="LOGIN";render();}
  else if(action==="signup"){flow.tab="signup";flow.view="SIGNUP";render();}
  else if(action==="forgot"){flow.view="PIN_RECOVERY";render();}
+ else if(action==="pin-setup"){flow.view="PIN_SETUP_START";render();}
  else if(action==="cancel-onboarding"){flow.authorizationToken="";flow.view="PUBLIC";render();}
  else if(action==="resend-signup"){
    try{busy(true);var id=await deviceIdentity();var out=await request("/api/user-security/otp/request","POST",{phone:flow.phone,deviceId:id.deviceId,codeType:1});flow.otpChallengeId=out.challengeId;showMessage(out.message||"A new code was requested.","ok");}catch(e){showMessage(e.message,"err");}finally{busy(false);}
