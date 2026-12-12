@@ -223,7 +223,7 @@ function openAuthPanel(url, title) {
     panel.append(bar, authFrame);
     authPanel.append(panel);
     document.body.append(authPanel);
-    authPanel.addEventListener("click", event => { if (event.target === authPanel) authPanel.hidden = true; });
+    authPanel.addEventListener("click", event => { if (event.target === authPanel) { authPanel.hidden = true; document.body.style.overflow = ""; } });
   }
   authPanel.querySelector("[data-auth-panel-title]").textContent = title;
   if (authFrameUrl !== url) { authFrameUrl = url; authFrame.src = url; }
