@@ -93,10 +93,22 @@ header{grid-template-columns:auto 1fr;padding:16px}nav{grid-row:2;grid-column:1/
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-/* In-page ODA authentication panels */
-.oda-flow-card{box-sizing:border-box;max-height:78vh;overflow-y:auto;overflow-x:hidden;width:min(92vw,520px);max-width:100%;margin:0 auto;padding:clamp(18px,4vw,30px)}
-.oda-flow-card h2{margin:0 0 8px}.oda-flow-help{line-height:1.55;opacity:.82;margin:0 0 18px}.oda-flow-card form{display:grid;gap:12px}.oda-flow-card label{display:grid;gap:6px}.oda-flow-card .msg{min-height:1.2em}.oda-flow-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}.oda-check{display:flex!important;align-items:center;gap:10px}.oda-check input{width:auto}
-#auth{box-sizing:border-box;width:min(94vw,600px);max-width:94vw;max-height:none;overflow:visible}
+/* Shared compact ODA account modal: fixed header, one scrolling body. */
+#auth{box-sizing:border-box;display:flex;flex-direction:column;width:min(92vw,480px);max-width:92vw;max-height:80vh;overflow:hidden;padding:18px 20px 20px}
+#auth .tabs{position:sticky;top:0;z-index:2;flex:0 0 auto;display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:0 0 6px;background:#1B1B18}
+#auth .tabs .pill{padding:8px 14px;font-size:.9rem}
+#flowHost{min-height:0;flex:1 1 auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:2px 4px 4px 0}
+.oda-flow-card{box-sizing:border-box;width:100%;max-width:none;max-height:none;overflow:visible;margin:0 auto;padding:12px 8px 8px}
+.oda-flow-card h2{font-size:clamp(1.35rem,3vw,1.8rem);line-height:1.15;margin:0 0 7px}
+.oda-flow-help{font-size:.92rem;line-height:1.45;opacity:.82;margin:0 0 12px}
+.oda-flow-card form{display:grid;gap:9px}
+.oda-flow-card label{display:grid;gap:4px;font-size:.88rem}
+.oda-flow-card .field{box-sizing:border-box;width:100%;height:42px;padding:0 12px;margin:0}
+.oda-flow-card .msg{min-height:1.1em;margin:2px 0;font-size:.9rem}
+.oda-flow-card .main{padding:10px 14px}
+.oda-flow-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:9px}
+.oda-check{display:flex!important;align-items:center;gap:9px}.oda-check input{width:auto}
+#auth .main{border:0}
 </style>
 <script>document.documentElement.classList.add("js")</script></head>
 <body>
