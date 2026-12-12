@@ -224,6 +224,7 @@ CONFIG.registerBusiness = details => {
   }
   signupPayload = {
     phone: String(details.phone || "").trim(),
+    email: String(details.email || "").trim().toLowerCase(),
     owner: String(details.name || "").trim(),
     business: String(details.business || "").trim(),
     propertyType: String(details.type || "").trim()
