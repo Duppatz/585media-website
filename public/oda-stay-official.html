@@ -243,7 +243,7 @@ function render(){
    flow.properties.forEach(function(property){var option=document.createElement("option");option.value=property.id;option.textContent=property.display_name||"ODA Stay property";option.selected=property.id===flow.selectedPropertyId;selector.appendChild(option);});
    ops.appendChild(selector);
    var refresh=document.createElement("button");refresh.type="button";refresh.className="pill";refresh.dataset.action="ops-refresh";refresh.textContent="Refresh operations";refresh.style.marginTop="10px";ops.appendChild(refresh);
-   var opsStatus=document.createElement("p");opsStatus.id="opsStatus";opsStatus.className="oda-flow-help";opsStatus.setAttribute("role","status");opsStatus.textContent=flow.operations&&flow.operations.loading?"Loading property operations…":"";ops.appendChild(opsStatus);
+   var opsStatus=document.createElement("p");opsStatus.id="opsStatus";opsStatus.className="oda-flow-help";opsStatus.setAttribute("role","status");opsStatus.textContent=flow.operations&&(flow.operations.loading?"Loading property operations…":flow.operations.notice||flow.operations.departmentsError)||"";ops.appendChild(opsStatus);
    var staffHeading=document.createElement("h4");staffHeading.textContent="Staff and latest attendance";ops.appendChild(staffHeading);
    var staffList=document.createElement("ul");staffList.id="opsStaff";
    var staffData=flow.operations&&flow.operations.staff;
@@ -320,16 +320,16 @@ async function beginOnboarding(){
  var state=await request("/api/onboarding/business/"+encodeURIComponent(flow.sessionId),"GET",undefined,flow.authorizationToken);
  setSession(state);flow.view="BUSINESS_ONBOARDING";render();
 }
-async function refreshOperations(){
+async function refreshOperations(notice){
  if(!flow.selectedPropertyId||!flow.businessId)return;
- flow.operations={loading:true};render();
+ flow.operations={loading:true,notice:notice||""};render();
  var propertyId=encodeURIComponent(flow.selectedPropertyId),businessId=encodeURIComponent(flow.businessId);
  var results=await Promise.allSettled([
   request("/api/stay/staff?propertyId="+propertyId,"GET"),
   request("/api/stay/reception/requests?businessId="+businessId+"&propertyId="+propertyId+"&limit=30","GET"),
   request("/api/stay/reception/departments?businessId="+businessId+"&propertyId="+propertyId,"GET")
  ]);
- flow.operations={loading:false};
+ flow.operations={loading:false,notice:notice||""};
  if(results[0].status==="fulfilled"&&Array.isArray(results[0].value.staff))flow.operations.staff=results[0].value.staff;
  else flow.operations.staffError=results[0].status==="fulfilled"?"Unexpected staff API response.":results[0].reason&&results[0].reason.message||"Staff data could not be loaded.";
  if(results[1].status==="fulfilled"&&Array.isArray(results[1].value.requests))flow.operations.requests=results[1].value.requests;
@@ -350,8 +350,7 @@ async function saveAssignment(requestId,button){
  button.disabled=true;
  try{
   var result=await request("/api/stay/reception/requests/"+encodeURIComponent(requestId)+"?businessId="+encodeURIComponent(flow.businessId),"PATCH",{status:entry.status,assignedDepartmentId:department.value||null,assignedStaffId:staff.value||null});
-  showMessage("Assignment response received. Guest notification status: "+String(result.guestNotificationStatus||"NOT_REPORTED")+".","ok");
-  await refreshOperations();
+  await refreshOperations("Assignment response received. Guest notification status: "+String(result.guestNotificationStatus||"NOT_REPORTED")+".");
  }catch(error){showMessage(error.message||"Assignment could not be saved.","err");}
  finally{button.disabled=false;}
 }
