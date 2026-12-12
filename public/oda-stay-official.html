@@ -178,7 +178,7 @@ header{grid-template-columns:auto 1fr;padding:16px}nav{grid-row:2;grid-column:1/
 (function(){
 "use strict";
 var API="https://oda-business-center-qa.onrender.com";
-var flow={view:"PUBLIC",tab:"login",phone:"",name:"",email:"",sessionId:"",authorizationToken:"",otpChallengeId:"",purpose:"",businessId:"",user:null,overview:null,busy:false};
+var flow={view:"PUBLIC",tab:"login",phone:"",name:"",email:"",sessionId:"",authorizationToken:"",otpChallengeId:"",purpose:"",businessId:"",user:null,overview:null,properties:[],selectedPropertyId:"",operations:null,busy:false};
 var host=document.getElementById("flowHost"), auth=document.getElementById("auth"), note=document.getElementById("note");
 var safeSessionId="";
 try{ safeSessionId=localStorage.getItem("oda-onboarding-session")||""; }catch(_){}
@@ -234,6 +234,32 @@ function render(){
   var body=el("dashboardBody");
   businesses.forEach(function(b){var p=document.createElement("p");p.textContent=(b.business_name||b.name||"Business")+" · "+(b.status||"");body.appendChild(p);});
   if(flow.overview){Object.keys(flow.overview).forEach(function(k){var p=document.createElement("p");p.textContent=k.replace(/_/g," ")+": "+String(flow.overview[k]);body.appendChild(p);});}
+  var ops=document.createElement("section");ops.className="card";ops.style.marginTop="16px";
+  var opsTitle=document.createElement("h3");opsTitle.textContent="Property operations";ops.appendChild(opsTitle);
+  var opsHelp=document.createElement("p");opsHelp.className="oda-flow-help";opsHelp.textContent="Live staff attendance and guest service requests from ODA Stay.";ops.appendChild(opsHelp);
+  if(!flow.properties.length){var noProperty=document.createElement("p");noProperty.textContent=flow.operations&&flow.operations.propertiesError?"Property access could not be loaded: "+flow.operations.propertiesError:"No ODA Stay property is available for this business.";ops.appendChild(noProperty);}
+  else{
+   var selector=document.createElement("select");selector.id="opsProperty";selector.setAttribute("aria-label","Select property");selector.className="field";
+   flow.properties.forEach(function(property){var option=document.createElement("option");option.value=property.id;option.textContent=property.display_name||"ODA Stay property";option.selected=property.id===flow.selectedPropertyId;selector.appendChild(option);});
+   ops.appendChild(selector);
+   var refresh=document.createElement("button");refresh.type="button";refresh.className="pill";refresh.dataset.action="ops-refresh";refresh.textContent="Refresh operations";refresh.style.marginTop="10px";ops.appendChild(refresh);
+   var opsStatus=document.createElement("p");opsStatus.id="opsStatus";opsStatus.className="oda-flow-help";opsStatus.setAttribute("role","status");opsStatus.textContent=flow.operations&&flow.operations.loading?"Loading property operations…":"";ops.appendChild(opsStatus);
+   var staffHeading=document.createElement("h4");staffHeading.textContent="Staff and latest attendance";ops.appendChild(staffHeading);
+   var staffList=document.createElement("ul");staffList.id="opsStaff";
+   var staffData=flow.operations&&flow.operations.staff;
+   if(flow.operations&&flow.operations.staffError){var se=document.createElement("li");se.textContent="Staff access: "+flow.operations.staffError;staffList.appendChild(se);}
+   else if(staffData&&staffData.length){staffData.forEach(function(person){var item=document.createElement("li");var attendance=person.last_attendance_action?person.last_attendance_action.replace(/_/g," ")+(person.last_attendance_at?" · "+new Date(person.last_attendance_at).toLocaleString():""):"No attendance event recorded";item.textContent=(person.full_name||"Staff member")+" · "+(person.role||"STAFF")+" · "+(person.department_name||"No department")+" · "+(person.status||"")+" · "+attendance;staffList.appendChild(item);});}
+   else if(staffData){var emptyStaff=document.createElement("li");emptyStaff.textContent="No staff records returned.";staffList.appendChild(emptyStaff);}
+   ops.appendChild(staffList);
+   var requestHeading=document.createElement("h4");requestHeading.textContent="Guest service requests";ops.appendChild(requestHeading);
+   var requestList=document.createElement("ul");requestList.id="opsRequests";
+   var requestData=flow.operations&&flow.operations.requests;
+   if(flow.operations&&flow.operations.requestsError){var re=document.createElement("li");re.textContent="Service request access: "+flow.operations.requestsError;requestList.appendChild(re);}
+   else if(requestData&&requestData.length){requestData.forEach(function(entry){var item=document.createElement("li");item.textContent=(entry.service_category||"Service request").replace(/_/g," ")+" · "+(entry.status||"")+" · "+(entry.department_name||"Unassigned")+(entry.assigned_staff_name?" · "+entry.assigned_staff_name:"")+" · "+new Date(entry.created_at).toLocaleString();requestList.appendChild(item);});}
+   else if(requestData){var emptyRequests=document.createElement("li");emptyRequests.textContent="No guest service requests returned.";requestList.appendChild(emptyRequests);}
+   ops.appendChild(requestList);
+  }
+  body.appendChild(ops);
   return;
  }
  host.innerHTML='<section class="card oda-flow-card"><p>Loading your account…</p></section>';
@@ -245,7 +271,7 @@ async function request(path,method,body,token){
   if(token)headers.Authorization="Bearer "+token;
   var response=await fetch(API+path,{method:method||"GET",credentials:"include",headers:headers,body:body===undefined?undefined:JSON.stringify(body),signal:controller.signal});
   var data={};try{data=await response.json();}catch(_){}
-  if(!response.ok||data.success===false)throw new Error(data.message||data.error||("ODA request failed ("+response.status+")."));
+  if(!response.ok||data.success===false)throw new Error(data.message||data.code||data.error||("ODA request failed ("+response.status+")."));
   return data;
  }catch(error){if(error.name==="AbortError")throw new Error("The request timed out. Your backend state was not confirmed; retry safely.");if(error instanceof TypeError)throw new Error("ODA could not be reached. Check your connection and retry.");throw error;}
  finally{clearTimeout(timer);}
@@ -281,7 +307,41 @@ async function beginOnboarding(){
  var state=await request("/api/onboarding/business/"+encodeURIComponent(flow.sessionId),"GET",undefined,flow.authorizationToken);
  setSession(state);flow.view="BUSINESS_ONBOARDING";render();
 }
-async function afterDashboardAuth(){var me=await request("/api/dashboard/me","GET");flow.user=me.user||me;var businesses=Array.isArray(flow.user.businesses)?flow.user.businesses:[];if(businesses.length){var id=businesses[0].business_id||businesses[0].id;if(id){try{var ov=await request("/api/dashboard/overview?businessId="+encodeURIComponent(id),"GET");flow.overview=ov.overview||ov.data||null;}catch(_){flow.overview=null;}}}flow.view="AUTHENTICATED_DASHBOARD";render();}
+async function refreshOperations(){
+ if(!flow.selectedPropertyId||!flow.businessId)return;
+ flow.operations={loading:true};render();
+ var propertyId=encodeURIComponent(flow.selectedPropertyId),businessId=encodeURIComponent(flow.businessId);
+ var results=await Promise.allSettled([
+  request("/api/stay/staff?propertyId="+propertyId,"GET"),
+  request("/api/stay/reception/requests?businessId="+businessId+"&propertyId="+propertyId+"&limit=30","GET")
+ ]);
+ flow.operations={loading:false};
+ if(results[0].status==="fulfilled")flow.operations.staff=Array.isArray(results[0].value.staff)?results[0].value.staff:[];
+ else flow.operations.staffError=results[0].reason&&results[0].reason.message||"Staff data could not be loaded.";
+ if(results[1].status==="fulfilled")flow.operations.requests=Array.isArray(results[1].value.requests)?results[1].value.requests:[];
+ else flow.operations.requestsError=results[1].reason&&results[1].reason.message||"Service requests could not be loaded.";
+ render();
+}
+async function afterDashboardAuth(){
+ var me=await request("/api/dashboard/me","GET");flow.user=me.user||me;
+ var businesses=Array.isArray(flow.user.businesses)?flow.user.businesses:[];
+ if(businesses.length){
+  var id=businesses[0].business_id||businesses[0].id;
+  if(id){
+   flow.businessId=id;
+   try{
+    var ov=await request("/api/dashboard/overview?businessId="+encodeURIComponent(id),"GET");flow.overview=ov.overview||ov.data||null;
+   }catch(_){flow.overview=null;}
+   try{
+    var propertyResult=await request("/api/dashboard/stay/properties?businessId="+encodeURIComponent(id),"GET");
+    flow.properties=Array.isArray(propertyResult.properties)?propertyResult.properties:[];
+    if(!flow.properties.some(function(property){return property.id===flow.selectedPropertyId;}))flow.selectedPropertyId=flow.properties[0]&&flow.properties[0].id||"";
+   }catch(error){flow.properties=[];flow.operations={propertiesError:error.message||"Property data could not be loaded."};}
+   if(flow.properties.length)await refreshOperations();
+  }
+ }
+ flow.view="AUTHENTICATED_DASHBOARD";render();
+}
 async function sendPinCode(purpose,channel,email){
  var result=await request("/api/dashboard/auth/request-code","POST",{phone:flow.phone,purpose:purpose,channel:channel||"sms",email:email||undefined});
  flow.pinPurpose=purpose;flow.pinChannel=channel||"sms";flow.view=purpose==="reset"?"PIN_RECOVERY_OTP":"PIN_SETUP_OTP";render();showMessage(result.message||"Verification code requested.","ok");
@@ -347,8 +407,10 @@ async function submitForm(form){
  finally{busy(false);}
 }
 host.addEventListener("submit",function(event){if(!event.target.matches("[data-flow-form]"))return;event.preventDefault();submitForm(event.target);});
+host.addEventListener("change",function(event){if(event.target&&event.target.id==="opsProperty"){flow.selectedPropertyId=event.target.value;refreshOperations();}});
 host.addEventListener("click",async function(event){
  var button=event.target.closest("[data-action]");if(!button)return;var action=button.dataset.action;
+ if(action==="ops-refresh"){await refreshOperations();return;}
  if(action==="login"){flow.tab="login";flow.view="LOGIN";render();}
  else if(action==="signup"){flow.tab="signup";flow.view="SIGNUP";render();}
  else if(action==="forgot"){flow.view="PIN_RECOVERY";render();}
