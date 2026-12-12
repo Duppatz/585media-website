@@ -276,7 +276,7 @@ $("access").addEventListener("submit", async e => {
   try {
     const result = await CONFIG.signInWithPin({ email: email.value.trim(), pin: pin.value });
     say("Signed in. Opening your account…", "ok");
-    if (result && result.redirectUrl) location.assign(result.redirectUrl);
+    if (result && result.redirectUrl) window.top.location.assign(result.redirectUrl);
   } catch (err) {
     say(err.message || "We could not sign you in. Try again.", "err");
   }
@@ -286,7 +286,7 @@ $("access").addEventListener("submit", async e => {
 
 document.querySelectorAll("[data-go]").forEach(el => el.addEventListener("click", () => {
   const key = el.dataset.go;
-  if (CONFIG[key]) return location.assign(CONFIG[key]);
+  if (CONFIG[key]) return window.top.location.assign(CONFIG[key]);
   $("noteText").textContent = el.textContent.replace("?", "") + " is not available on this website yet. Contact oda.sales@585media.co.tz or +255 714 950 854.";
   $("note").showModal();
 }));
