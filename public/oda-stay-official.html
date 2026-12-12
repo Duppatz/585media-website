@@ -316,10 +316,10 @@ async function refreshOperations(){
   request("/api/stay/reception/requests?businessId="+businessId+"&propertyId="+propertyId+"&limit=30","GET")
  ]);
  flow.operations={loading:false};
- if(results[0].status==="fulfilled")flow.operations.staff=Array.isArray(results[0].value.staff)?results[0].value.staff:[];
- else flow.operations.staffError=results[0].reason&&results[0].reason.message||"Staff data could not be loaded.";
- if(results[1].status==="fulfilled")flow.operations.requests=Array.isArray(results[1].value.requests)?results[1].value.requests:[];
- else flow.operations.requestsError=results[1].reason&&results[1].reason.message||"Service requests could not be loaded.";
+ if(results[0].status==="fulfilled"&&Array.isArray(results[0].value.staff))flow.operations.staff=results[0].value.staff;
+ else flow.operations.staffError=results[0].status==="fulfilled"?"Unexpected staff API response.":results[0].reason&&results[0].reason.message||"Staff data could not be loaded.";
+ if(results[1].status==="fulfilled"&&Array.isArray(results[1].value.requests))flow.operations.requests=results[1].value.requests;
+ else flow.operations.requestsError=results[1].status==="fulfilled"?"Unexpected service requests API response.":results[1].reason&&results[1].reason.message||"Service requests could not be loaded.";
  render();
 }
 async function afterDashboardAuth(){
@@ -334,7 +334,8 @@ async function afterDashboardAuth(){
    }catch(_){flow.overview=null;}
    try{
     var propertyResult=await request("/api/dashboard/stay/properties?businessId="+encodeURIComponent(id),"GET");
-    flow.properties=Array.isArray(propertyResult.properties)?propertyResult.properties:[];
+    if(!Array.isArray(propertyResult.properties))throw new Error("Unexpected property API response.");
+    flow.properties=propertyResult.properties;
     if(!flow.properties.some(function(property){return property.id===flow.selectedPropertyId;}))flow.selectedPropertyId=flow.properties[0]&&flow.properties[0].id||"";
    }catch(error){flow.properties=[];flow.operations={propertiesError:error.message||"Property data could not be loaded."};}
    if(flow.properties.length)await refreshOperations();
