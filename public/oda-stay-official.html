@@ -212,7 +212,7 @@ function render(){
  var m="ODA Stay";
  if(flow.view==="PUBLIC"){host.innerHTML='<section class="card oda-flow-card"><h2>ODA Stay</h2><p class="oda-flow-help">Sign in or create an account to continue.</p><button class="pill main" type="button" data-action="login" style="width:100%">Login</button><button class="pill" type="button" data-action="signup" style="width:100%;margin-top:10px">Sign Up</button></section>';return;}
  if(flow.view==="LOGIN"){host.innerHTML=formMarkup("Welcome back","Sign in with your registered phone or email and six-digit PIN.",[{name:"identifier",label:"Phone number or business email",required:true,autocomplete:"username"},{name:"pin",label:"Six-digit PIN",type:"password",inputmode:"numeric",pattern:"[0-9]{6}",maxlength:"6",required:true,autocomplete:"current-password"}],"Continue",actionButton("forgot","Forgot PIN?")+" "+actionButton("signup","Create an account"));return;}
- if(flow.view==="SIGNUP"){host.innerHTML=formMarkup("Create your ODA Stay account","We will verify your phone before starting or resuming onboarding.",[{name:"name",label:"Your full name",required:true,autocomplete:"name"},{name:"email",label:"Business email",type:"email",required:true,autocomplete:"email"},{name:"phone",label:"Telephone",type:"tel",required:true,autocomplete:"tel"}],"Continue to phone verification",actionButton("login","Already have an account? Login"));return;}
+ if(flow.view==="SIGNUP"){host.innerHTML=formMarkup("Create your ODA Stay account","We will verify your phone before starting or resuming onboarding.",[{name:"name",label:"Your full name",required:true,autocomplete:"name"},{name:"phone",label:"Telephone",type:"tel",required:true,autocomplete:"tel"}],"Continue to phone verification",actionButton("login","Already have an account? Login"));return;}
  if(flow.view==="OTP_VERIFICATION"){host.innerHTML=formMarkup("Verify your phone","Enter the real one-time code sent by ODA. The code is used only for this request.",[{name:"code",label:"One-time code",type:"text",inputmode:"numeric",maxlength:"8",required:true,autocomplete:"one-time-code"}],"Verify code",actionButton("resend-signup","Resend code")+" "+actionButton("signup","Back"));return;}
  if(flow.view==="BUSINESS_ONBOARDING"){
   var step=flow.step||"VALUE_EXPERIENCE";
@@ -274,9 +274,9 @@ async function proveDevice(phone){
  await request("/api/user-security/device/verify","POST",{phone:phone,deviceId:id.deviceId,challengeId:c.challengeId,nonce:c.nonce,signature:b64url(sig)});
 }
 function stepOf(data){return data.currentStep||data.current_step||(data.session&&data.session.currentStep)||(data.session&&data.session.current_step)||"VALUE_EXPERIENCE";}
-function setSession(data){var id=data.sessionId||data.session_id||(data.session&&data.session.id);if(id){flow.sessionId=id;try{localStorage.setItem("oda-onboarding-session",id);}catch(_){}}if(data.businessId)flow.businessId=data.businessId;else if(data.session&&data.session.businessId)flow.businessId=data.session.businessId;flow.step=stepOf(data);}
+function setSession(data){var id=data.sessionId||data.session_id||(data.session&&data.session.id);if(id){flow.sessionId=id;try{localStorage.setItem("oda-onboarding-session",id);}catch(_){}}if(data.businessId)flow.businessId=data.businessId;else if(data.session&&data.session.businessId)flow.businessId=data.session.businessId;var savedNumbers=Array.isArray(data.lipaNumbers)?data.lipaNumbers:[];var savedData=(data.session&&data.session.data)||data.data||{};if(!savedNumbers.length&&Array.isArray(savedData.lipaNumbers))savedNumbers=savedData.lipaNumbers;if(savedNumbers.length){var preferred=savedNumbers.find(function(item){return item.isDefault||item.is_default;})||savedNumbers[0];flow.lipaNumber=preferred.lipaNumber||preferred.lipa_number||"";}flow.step=stepOf(data);}
 async function beginOnboarding(){
- var started=await request("/api/onboarding/business/start","POST",{name:flow.name,phone:flow.phone,email:flow.email},flow.authorizationToken);
+ var started=await request("/api/onboarding/business/start","POST",{name:flow.name,phone:flow.phone},flow.authorizationToken);
  setSession(started);
  var state=await request("/api/onboarding/business/"+encodeURIComponent(flow.sessionId),"GET",undefined,flow.authorizationToken);
  setSession(state);flow.view="BUSINESS_ONBOARDING";render();
@@ -291,7 +291,7 @@ async function submitForm(form){
  var data=formData(form),v=flow.view;busy(true);
  try{
   if(v==="SIGNUP"){
-   flow.name=data.name.trim();flow.email=data.email.trim();flow.phone=normalizePhone(data.phone);
+   flow.name=data.name.trim();flow.phone=normalizePhone(data.phone);
    await proveDevice(flow.phone);
    var otp=await request("/api/user-security/otp/request","POST",{phone:flow.phone,deviceId:(await deviceIdentity()).deviceId,codeType:1});
    flow.otpChallengeId=otp.challengeId;flow.purpose="signup";flow.view="OTP_VERIFICATION";render();showMessage(otp.message||"Code requested. Check your phone.","ok");
