@@ -211,8 +211,11 @@ async function odaRequest(path, body) {
 }
 
 CONFIG.signInWithPin = async ({ email, pin }) => {
-  await odaRequest("/api/dashboard/auth/login-pin", { email, pin });
-  return { redirectUrl: API_BASE_URL + "/dashboard?section=oda-stay" };
+  const result = await odaRequest("/api/dashboard/auth/login-pin", { email, pin });
+  if (!result.redirectUrl) throw new Error("ODA did not provide a dashboard destination.");
+  const destination = new URL(result.redirectUrl, API_BASE_URL);
+  if (destination.origin !== API_BASE_URL) throw new Error("ODA returned an invalid dashboard destination.");
+  return { redirectUrl: destination.toString() };
 };
 
 let signupWindow = null;
