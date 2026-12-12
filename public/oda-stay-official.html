@@ -171,11 +171,85 @@ header{grid-template-columns:auto 1fr;padding:16px}nav{grid-row:2;grid-column:1/
    and reject with an Error whose message is safe to show the user.
    registerBusiness(details) must call the official onboarding and work the same way. */
 const CONFIG = Object.assign({
+  apiBaseUrl: "https://api.585media.co.tz",
   signInWithPin: null, registerBusiness: null,
   forgotPinUrl: "",
   staffQrUrl: "", checkInUrl: "", askTariq: null, connectWhatsApp: null,
   privacyUrl: "", termsUrl: ""
 }, window.ODA_STAY_CONFIG);
+const API_BASE_URL = new URL(CONFIG.apiBaseUrl, location.href).origin;
+CONFIG.forgotPinUrl = CONFIG.forgotPinUrl || API_BASE_URL + "/dashboard?setup=reset";
+
+async function odaRequest(path, body) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
+  try {
+    const response = await fetch(API_BASE_URL + path, {
+      method: "POST",
+      credentials: "include",
+      cache: "no-store",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: controller.signal
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || result.success !== true) {
+      const messages = {
+        INVALID_CREDENTIALS: "Business email or PIN is incorrect.",
+        PIN_TEMPORARILY_LOCKED: "Too many attempts. Try again after the lock expires or reset your PIN.",
+        ORIGIN_DENIED: "This website could not be verified by ODA. Open the official ODA Stay website and try again."
+      };
+      const error = new Error(messages[result.code] || result.message || "ODA could not complete the request.");
+      error.code = result.code || "ODA_API_ERROR";
+      throw error;
+    }
+    return result;
+  } catch (error) {
+    if (error.name === "AbortError") throw new Error("ODA took too long to respond. Check your connection and retry.");
+    if (error instanceof TypeError) throw new Error("ODA could not be reached. Check your connection and retry.");
+    throw error;
+  } finally { clearTimeout(timer); }
+}
+
+CONFIG.signInWithPin = async ({ email, pin }) => {
+  await odaRequest("/api/dashboard/auth/login-pin", { email, pin });
+  return { redirectUrl: API_BASE_URL + "/dashboard?section=oda-stay" };
+};
+
+let signupWindow = null;
+let signupPayload = null;
+CONFIG.registerBusiness = details => {
+  if (signupWindow && !signupWindow.closed) {
+    throw new Error("Your secure ODA onboarding window is already open. Continue there to avoid creating a duplicate request.");
+  }
+  signupPayload = {
+    phone: String(details.phone || "").trim(),
+    owner: String(details.name || "").trim(),
+    business: String(details.business || "").trim(),
+    propertyType: String(details.type || "").trim()
+  };
+  signupWindow = window.open(API_BASE_URL + "/stay/signup?entry=stay", "_blank");
+  if (!signupWindow) {
+    signupPayload = null;
+    throw new Error("Your browser blocked the secure onboarding window. Allow pop-ups for 585media.co.tz and try again.");
+  }
+  return { opened: true };
+};
+
+window.addEventListener("message", event => {
+  if (event.origin !== API_BASE_URL || !signupWindow || event.source !== signupWindow) return;
+  if (event.data?.type === "ODA_STAY_SIGNUP_READY" && signupPayload) {
+    signupWindow.postMessage({ type: "ODA_STAY_SIGNUP_PREFILL", payload: signupPayload }, API_BASE_URL);
+    signupPayload = null;
+  } else if (event.data?.type === "ODA_STAY_SIGNUP_COMPLETE") {
+    const out = $("regMsg");
+    if (out) {
+      out.textContent = "ODA confirmed that onboarding was submitted. Finish the real OTP and PIN setup in the secure ODA tab.";
+      out.className = "msg ok";
+    }
+    signupWindow = null;
+  }
+});
 
 const $ = id => document.getElementById(id);
 const pin = $("pin"), email = $("email"), boxes = [...document.querySelectorAll(".pin span")];
@@ -239,8 +313,8 @@ reg.addEventListener("submit", async e => {
   delete data.confirm; btn.disabled = true; show("Creating your account…", "");
   try {
     const result = await CONFIG.registerBusiness(data);
-    reg.reset(); show("Account created.", "ok");
-    if (result && result.redirectUrl) location.assign(result.redirectUrl);
+    for (const field of reg.querySelectorAll('[name="pin"],[name="confirm"]')) field.value = "";
+    if (result && result.opened) show("Secure ODA onboarding opened in a new tab. Verify your phone and complete the real onboarding there; your account is not created until ODA confirms submission.", "ok");
   } catch (err) { show(err.message || "We could not create your account. Try again.", "err"); }
   btn.disabled = false;
 });
