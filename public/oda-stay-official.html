@@ -179,6 +179,69 @@ const CONFIG = Object.assign({
 const API_BASE_URL = new URL(CONFIG.apiBaseUrl, location.href).origin;
 CONFIG.forgotPinUrl = CONFIG.forgotPinUrl || API_BASE_URL + "/dashboard?setup=reset";
 
+let authPanel = null, authFrame = null, authFrameUrl = "";
+function openAuthPanel(url, title) {
+  if (!authPanel) {
+    authPanel = document.createElement("div");
+    authPanel.className = "oda-auth-panel";
+    authPanel.setAttribute("role", "dialog");
+    authPanel.setAttribute("aria-modal", "true");
+    authPanel.setAttribute("aria-label", "ODA account");
+    Object.assign(authPanel.style, {
+      position: "fixed", inset: "0", zIndex: "2147483000", display: "flex",
+      alignItems: "center", justifyContent: "center", padding: "clamp(0px, 3vw, 28px)",
+      background: "rgba(0,0,0,.78)", backdropFilter: "blur(8px)"
+    });
+    const panel = document.createElement("section");
+    Object.assign(panel.style, {
+      width: "min(1160px, 100%)", height: "min(900px, 96dvh)", display: "flex",
+      flexDirection: "column", overflow: "hidden", borderRadius: "22px",
+      border: "1px solid rgba(255,255,255,.15)", background: "#111",
+      boxShadow: "0 24px 90px rgba(0,0,0,.65)"
+    });
+    const bar = document.createElement("header");
+    Object.assign(bar.style, {
+      minHeight: "54px", display: "flex", alignItems: "center", justifyContent: "space-between",
+      gap: "12px", padding: "8px 16px", color: "#f5f5f5", borderBottom: "1px solid #292929",
+      font: "600 14px system-ui, sans-serif"
+    });
+    const heading = document.createElement("span");
+    heading.dataset.authPanelTitle = "true";
+    const close = document.createElement("button");
+    close.type = "button"; close.textContent = "Close"; close.setAttribute("aria-label", "Close ODA account panel");
+    Object.assign(close.style, {
+      border: "1px solid #3a3a3a", borderRadius: "999px", background: "#1b1b1b",
+      color: "#f5f5f5", padding: "8px 14px", font: "600 12px system-ui, sans-serif", cursor: "pointer"
+    });
+    close.addEventListener("click", () => { authPanel.hidden = true; });
+    bar.append(heading, close);
+    authFrame = document.createElement("iframe");
+    authFrame.title = "ODA secure account and dashboard";
+    authFrame.setAttribute("allow", "clipboard-read; clipboard-write");
+    authFrame.setAttribute("referrerpolicy", "strict-origin");
+    Object.assign(authFrame.style, { flex: "1", width: "100%", minHeight: "0", border: "0", background: "#111" });
+    panel.append(bar, authFrame);
+    authPanel.append(panel);
+    document.body.append(authPanel);
+    authPanel.addEventListener("click", event => { if (event.target === authPanel) authPanel.hidden = true; });
+  }
+  authPanel.querySelector("[data-auth-panel-title]").textContent = title;
+  if (authFrameUrl !== url) { authFrameUrl = url; authFrame.src = url; }
+  authPanel.hidden = false;
+  document.body.style.overflow = "hidden";
+  const restoreOverflow = () => {
+    if (!authPanel || !authPanel.hidden) return;
+    document.body.style.overflow = "";
+  };
+  authPanel.addEventListener("transitionend", restoreOverflow, { once: true });
+  authFrame.focus();
+}
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && authPanel && !authPanel.hidden) {
+    authPanel.hidden = true; document.body.style.overflow = "";
+  }
+});
+
 async function odaRequest(path, body) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 20000);
@@ -218,11 +281,10 @@ CONFIG.signInWithPin = async ({ email, pin }) => {
   return { redirectUrl: destination.toString() };
 };
 
-let signupWindow = null;
 let signupPayload = null;
 CONFIG.registerBusiness = details => {
-  if (signupWindow && !signupWindow.closed) {
-    throw new Error("Your secure ODA onboarding window is already open. Continue there to avoid creating a duplicate request.");
+  if (authFrame && !authPanel.hidden && authFrameUrl === API_BASE_URL + "/stay/signup?entry=stay") {
+    throw new Error("Your ODA signup is already open here. Continue the current verification to avoid a duplicate request.");
   }
   signupPayload = {
     phone: String(details.phone || "").trim(),
@@ -231,23 +293,19 @@ CONFIG.registerBusiness = details => {
     business: String(details.business || "").trim(),
     propertyType: String(details.type || "").trim()
   };
-  signupWindow = window.open(API_BASE_URL + "/stay/signup?entry=stay", "_blank");
-  if (!signupWindow) {
-    signupPayload = null;
-    throw new Error("Your browser blocked the secure onboarding window. Allow pop-ups for 585media.co.tz and try again.");
-  }
+  openAuthPanel(API_BASE_URL + "/stay/signup?entry=stay", "Create your ODA Stay account");
   return { opened: true };
 };
 
 window.addEventListener("message", event => {
-  if (event.origin !== API_BASE_URL || !signupWindow || event.source !== signupWindow) return;
+  if (event.origin !== API_BASE_URL || !authFrame || event.source !== authFrame.contentWindow) return;
   if (event.data?.type === "ODA_STAY_SIGNUP_READY" && signupPayload) {
-    signupWindow.postMessage({ type: "ODA_STAY_SIGNUP_PREFILL", payload: signupPayload }, API_BASE_URL);
+    authFrame.contentWindow.postMessage({ type: "ODA_STAY_SIGNUP_PREFILL", payload: signupPayload }, API_BASE_URL);
     signupPayload = null;
   } else if (event.data?.type === "ODA_STAY_SIGNUP_COMPLETE") {
     const out = $("regMsg");
     if (out) {
-      out.textContent = "ODA confirmed that onboarding was submitted. Finish the real OTP and PIN setup in the secure ODA tab.";
+      out.textContent = "ODA confirmed that onboarding was submitted. Continue any remaining verification in this panel.";
       out.className = "msg ok";
     }
   }
@@ -276,7 +334,7 @@ $("access").addEventListener("submit", async e => {
   try {
     const result = await CONFIG.signInWithPin({ email: email.value.trim(), pin: pin.value });
     say("Signed in. Opening your account…", "ok");
-    if (result && result.redirectUrl) window.top.location.assign(result.redirectUrl);
+    if (result && result.redirectUrl) openAuthPanel(result.redirectUrl, "ODA Stay dashboard");
   } catch (err) {
     say(err.message || "We could not sign you in. Try again.", "err");
   }
@@ -286,7 +344,8 @@ $("access").addEventListener("submit", async e => {
 
 document.querySelectorAll("[data-go]").forEach(el => el.addEventListener("click", () => {
   const key = el.dataset.go;
-  if (CONFIG[key]) return window.top.location.assign(CONFIG[key]);
+  if (key === "forgotPinUrl" && CONFIG[key]) return openAuthPanel(CONFIG[key], "Reset your ODA PIN");
+  if (CONFIG[key]) return window.open(CONFIG[key], "_blank", "noopener");
   $("noteText").textContent = el.textContent.replace("?", "") + " is not available on this website yet. Contact oda.sales@585media.co.tz or +255 714 950 854.";
   $("note").showModal();
 }));
@@ -314,7 +373,7 @@ reg.addEventListener("submit", async e => {
   btn.disabled = true; show("Opening secure ODA onboarding…", "");
   try {
     const result = await CONFIG.registerBusiness(data);
-    if (result && result.opened) show("Secure ODA onboarding opened in a new tab. Verify your phone and complete the real onboarding there; your account is not created until ODA confirms submission.", "ok");
+    if (result && result.opened) show("Secure ODA onboarding is open in this panel. Verify your phone and complete the real onboarding there; your account is not created until ODA confirms submission.", "ok");
   } catch (err) { show(err.message || "We could not create your account. Try again.", "err"); }
   btn.disabled = false;
 });
