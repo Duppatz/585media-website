@@ -255,7 +255,20 @@ function render(){
    var requestList=document.createElement("ul");requestList.id="opsRequests";
    var requestData=flow.operations&&flow.operations.requests;
    if(flow.operations&&flow.operations.requestsError){var re=document.createElement("li");re.textContent="Service request access: "+flow.operations.requestsError;requestList.appendChild(re);}
-   else if(requestData&&requestData.length){requestData.forEach(function(entry){var item=document.createElement("li");item.textContent=(entry.service_category||"Service request").replace(/_/g," ")+" · "+(entry.status||"")+" · "+(entry.department_name||"Unassigned")+(entry.assigned_staff_name?" · "+entry.assigned_staff_name:"")+" · "+new Date(entry.created_at).toLocaleString();requestList.appendChild(item);});}
+   else if(requestData&&requestData.length){requestData.forEach(function(entry){
+    var item=document.createElement("li"),summary=document.createElement("p");
+    summary.textContent=(entry.service_category||"Service request").replace(/_/g," ")+" · "+(entry.status||"")+" · "+(entry.department_name||"Unassigned")+(entry.assigned_staff_name?" · "+entry.assigned_staff_name:"")+" · "+new Date(entry.created_at).toLocaleString();
+    item.appendChild(summary);
+    var departmentSelect=document.createElement("select");departmentSelect.id="ops-department-"+entry.id;departmentSelect.className="field";departmentSelect.setAttribute("aria-label","Assign department");
+    var noDepartment=document.createElement("option");noDepartment.value="";noDepartment.textContent="Unassigned department";departmentSelect.appendChild(noDepartment);
+    (flow.operations.departments||[]).forEach(function(department){var option=document.createElement("option");option.value=department.id;option.textContent=department.name;option.selected=department.id===entry.assigned_department_id;departmentSelect.appendChild(option);});
+    departmentSelect.dataset.requestId=entry.id;departmentSelect.dataset.assignmentRole="department";item.appendChild(departmentSelect);
+    var staffSelect=document.createElement("select");staffSelect.id="ops-staff-"+entry.id;staffSelect.className="field";staffSelect.setAttribute("aria-label","Assign staff member");
+    staffSelect.dataset.requestId=entry.id;staffSelect.dataset.assignmentRole="staff";item.appendChild(staffSelect);
+    populateAssignmentStaff(staffSelect,departmentSelect.value,entry.assigned_staff_id);
+    var assign=document.createElement("button");assign.type="button";assign.className="pill";assign.dataset.action="save-assignment";assign.dataset.requestId=entry.id;assign.textContent="Save assignment";item.appendChild(assign);
+    requestList.appendChild(item);
+   });}
    else if(requestData){var emptyRequests=document.createElement("li");emptyRequests.textContent="No guest service requests returned.";requestList.appendChild(emptyRequests);}
    ops.appendChild(requestList);
   }
@@ -313,14 +326,34 @@ async function refreshOperations(){
  var propertyId=encodeURIComponent(flow.selectedPropertyId),businessId=encodeURIComponent(flow.businessId);
  var results=await Promise.allSettled([
   request("/api/stay/staff?propertyId="+propertyId,"GET"),
-  request("/api/stay/reception/requests?businessId="+businessId+"&propertyId="+propertyId+"&limit=30","GET")
+  request("/api/stay/reception/requests?businessId="+businessId+"&propertyId="+propertyId+"&limit=30","GET"),
+  request("/api/stay/reception/departments?businessId="+businessId+"&propertyId="+propertyId,"GET")
  ]);
  flow.operations={loading:false};
  if(results[0].status==="fulfilled"&&Array.isArray(results[0].value.staff))flow.operations.staff=results[0].value.staff;
  else flow.operations.staffError=results[0].status==="fulfilled"?"Unexpected staff API response.":results[0].reason&&results[0].reason.message||"Staff data could not be loaded.";
  if(results[1].status==="fulfilled"&&Array.isArray(results[1].value.requests))flow.operations.requests=results[1].value.requests;
  else flow.operations.requestsError=results[1].status==="fulfilled"?"Unexpected service requests API response.":results[1].reason&&results[1].reason.message||"Service requests could not be loaded.";
+ if(results[2].status==="fulfilled"&&Array.isArray(results[2].value.departments))flow.operations.departments=results[2].value.departments;
+ else flow.operations.departmentsError=results[2].status==="fulfilled"?"Unexpected departments API response.":results[2].reason&&results[2].reason.message||"Departments could not be loaded.";
  render();
+}
+function populateAssignmentStaff(select,departmentId,selectedStaffId){
+ select.innerHTML="";
+ var none=document.createElement("option");none.value="";none.textContent="Unassigned staff member";select.appendChild(none);
+ (flow.operations&&Array.isArray(flow.operations.staff)?flow.operations.staff:[]).filter(function(person){return person.status==="ACTIVE"&&String(person.department_id||"")===String(departmentId||"");}).forEach(function(person){var option=document.createElement("option");option.value=person.id;option.textContent=person.full_name||"Staff member";option.selected=person.id===selectedStaffId;select.appendChild(option);});
+}
+async function saveAssignment(requestId,button){
+ var entry=(flow.operations&&flow.operations.requests||[]).find(function(item){return item.id===requestId;});
+ var department=document.getElementById("ops-department-"+requestId),staff=document.getElementById("ops-staff-"+requestId);
+ if(!entry||!department||!staff)return;
+ button.disabled=true;
+ try{
+  var result=await request("/api/stay/reception/requests/"+encodeURIComponent(requestId)+"?businessId="+encodeURIComponent(flow.businessId),"PATCH",{status:entry.status,assignedDepartmentId:department.value||null,assignedStaffId:staff.value||null});
+  showMessage("Assignment response received. Guest notification status: "+String(result.guestNotificationStatus||"NOT_REPORTED")+".","ok");
+  await refreshOperations();
+ }catch(error){showMessage(error.message||"Assignment could not be saved.","err");}
+ finally{button.disabled=false;}
 }
 async function afterDashboardAuth(){
  var me=await request("/api/dashboard/me","GET");flow.user=me.user||me;
@@ -408,10 +441,11 @@ async function submitForm(form){
  finally{busy(false);}
 }
 host.addEventListener("submit",function(event){if(!event.target.matches("[data-flow-form]"))return;event.preventDefault();submitForm(event.target);});
-host.addEventListener("change",function(event){if(event.target&&event.target.id==="opsProperty"){flow.selectedPropertyId=event.target.value;refreshOperations();}});
+host.addEventListener("change",function(event){if(event.target&&event.target.id==="opsProperty"){flow.selectedPropertyId=event.target.value;refreshOperations();return;}if(event.target&&event.target.dataset.assignmentRole==="department"){var staff=document.getElementById("ops-staff-"+event.target.dataset.requestId);if(staff)populateAssignmentStaff(staff,event.target.value,"");}});
 host.addEventListener("click",async function(event){
  var button=event.target.closest("[data-action]");if(!button)return;var action=button.dataset.action;
  if(action==="ops-refresh"){await refreshOperations();return;}
+ if(action==="save-assignment"){await saveAssignment(button.dataset.requestId,button);return;}
  if(action==="login"){flow.tab="login";flow.view="LOGIN";render();}
  else if(action==="signup"){flow.tab="signup";flow.view="SIGNUP";render();}
  else if(action==="forgot"){flow.view="PIN_RECOVERY";render();}
