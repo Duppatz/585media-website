@@ -377,6 +377,8 @@ document.getElementById("year").textContent=new Date().getFullYear();
 var line=function(text,cls){var p=document.createElement("p");p.textContent=text;p.className=cls||"";document.getElementById("log").appendChild(p);};
 document.getElementById("ask").addEventListener("submit",function(e){e.preventDefault();var q=document.getElementById("q").value.trim();if(!q)return;line(q,"me");line("Tariq AI is not connected to a verified backend API yet.");document.getElementById("q").value="";});
 document.getElementById("wa").addEventListener("submit",function(e){e.preventDefault();sayNote("WhatsApp connection is not connected to a verified ODA backend API yet.");});
+/* Render the public auth UI immediately; session restoration must not block signup rendering. */
+render();
 /* Restore only through the HttpOnly session cookie. Never cache a PIN, OTP, authorization token, or session cookie. */
 (async function restore(){
  try{await afterDashboardAuth();auth.showModal();}catch(_){if(flow.view==="PUBLIC")render();}
