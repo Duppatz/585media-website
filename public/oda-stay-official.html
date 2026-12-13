@@ -482,7 +482,8 @@ document.getElementById("ask").addEventListener("submit",function(e){e.preventDe
 document.getElementById("wa").addEventListener("submit",function(e){e.preventDefault();sayNote("WhatsApp connection is not connected to a verified ODA backend API yet.");});
 /* Restore only through the HttpOnly session cookie. Never cache a PIN, OTP, authorization token, or session cookie. */
 (async function restore(){
- try{await afterDashboardAuth();auth.showModal();}catch(_){if(flow.view==="PUBLIC")render();}
+ /* Restore a valid session silently; never open the account dialog on page load. */
+ try{await afterDashboardAuth();}catch(_){if(flow.view==="PUBLIC")render();}
 })();
 })();
 </script>
