@@ -70,7 +70,11 @@ footer{max-width:1200px;margin:60px auto 0;padding:40px 24px calc(30px + env(saf
 .fgrid h4{color:var(--ink);font-weight:600;margin:0 0 10px}.fgrid h4:not(:first-child){margin-top:16px}.fgrid a,.fgrid button,.fgrid address{display:block;font-style:normal;margin-bottom:6px;text-align:left;overflow-wrap:anywhere}
 .fgrid .brand{color:var(--ink);margin-bottom:12px}.fgrid a:hover,.fgrid button:hover{color:var(--ink)}
 .copy{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);color:var(--mute);font-size:.85rem}
-.js .rv{opacity:0;transform:translateY(30px);transition:.8s}.js .rv.in{opacity:1;transform:none}
+/* Content is visible by default; motion is optional enhancement only. */
+.rv{opacity:1;transform:none;transition:transform .55s ease}
+.rv.in{animation:oda-reveal .55s ease both}
+@keyframes oda-reveal{from{opacity:.88;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.rv,.rv.in{animation:none!important;transition:none!important;transform:none!important}}
 dialog{margin:auto;border:0;border-radius:22px;padding:26px;background:#1B1B18;color:var(--ink);max-width:360px}
 dialog::backdrop{background:#1b1b1859;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 #auth{--bg:#14573A;--mid:#0c0c0b;--ink:#F6ECE0;--line:#f6ece040;width:min(94vw,420px);max-width:420px;background:#1B1B18;border:1px solid #f6ece026}
@@ -112,7 +116,7 @@ header{grid-template-columns:auto 1fr;padding:16px}nav{grid-row:2;grid-column:1/
 .oda-check{display:flex!important;align-items:center;gap:9px}.oda-check input{width:auto}
 #auth .main{border:0}
 </style>
-<script>document.documentElement.classList.add("js")</script></head>
+</head>
 <body>
 <div class="frame" id="top">
 <header>
@@ -480,6 +484,28 @@ document.getElementById("wa").addEventListener("submit",function(e){e.preventDef
 (async function restore(){
  try{await afterDashboardAuth();auth.showModal();}catch(_){if(flow.view==="PUBLIC")render();}
 })();
+})();
+</script>
+<script>
+/* Optional reveal motion. Never hides content; unsupported/failed observers leave all sections visible. */
+(function () {
+  "use strict";
+  if (!("IntersectionObserver" in window)) return;
+  try {
+    var items = document.querySelectorAll(".rv");
+    if (!items.length) return;
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting || entry.intersectionRatio > 0) {
+          entry.target.classList.add("in");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { root: null, rootMargin: "0px 0px 80px 0px", threshold: 0 });
+    items.forEach(function (item) { observer.observe(item); });
+  } catch (_) {
+    /* Progressive enhancement only: default CSS keeps every item visible. */
+  }
 })();
 </script>
 </body></html>
