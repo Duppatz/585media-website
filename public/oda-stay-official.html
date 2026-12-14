@@ -111,6 +111,53 @@ header{grid-template-columns:auto 1fr;padding:16px}nav{grid-row:2;grid-column:1/
 .oda-flow-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:9px}
 .oda-check{display:flex!important;align-items:center;gap:9px}.oda-check input{width:auto}
 #auth .main{border:0}
+
+/* ODA Stay authentication visual foundation — aligned to the approved dual-card reference. */
+#auth{width:min(94vw,900px);max-width:900px;max-height:min(88dvh,760px);padding:22px;background:linear-gradient(145deg,#171717,#090909 65%,#15101c);border:1px solid #ffffff18;border-radius:30px;box-shadow:0 30px 100px #000b;color:#f7f7f7}
+#auth::backdrop{background:#050505bd;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#auth .tabs{background:transparent;margin-bottom:14px}
+#auth .tabs .pill{background:#ffffff0b;border:1px solid #ffffff18;color:#f5f5f5}
+#auth:has(.auth-choice-grid) .tabs [data-tab]{display:none}
+#flowHost{max-height:calc(88dvh - 70px);padding:0 2px 4px}
+.auth-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:stretch;padding:4px}
+.auth-choice{position:relative;isolation:isolate;display:flex;flex-direction:column;min-width:0;min-height:460px;padding:30px 28px 24px;overflow:hidden;border:1px solid #ffffff12;border-radius:28px;background:#080808;box-shadow:0 18px 45px #0008}
+.auth-choice:before{content:"";position:absolute;z-index:-1;inset:45% -20% -42%;filter:blur(18px);opacity:.95;pointer-events:none}
+.auth-choice-login:before{background:radial-gradient(ellipse at 50% 100%,#245bff 0%,#1647dc 34%,transparent 72%)}
+.auth-choice-signup:before{background:radial-gradient(ellipse at 50% 100%,#9228e9 0%,#6c20c9 38%,transparent 72%)}
+.auth-choice h2{font-size:clamp(1.45rem,2.5vw,1.85rem);line-height:1.2;text-align:center;letter-spacing:-.025em;margin:0 0 22px;color:#fff}
+.auth-social{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+.auth-social span{height:48px;display:grid;place-items:center;border:1px solid #ffffff20;border-radius:999px;background:#ffffff04;color:#fff;font-size:1.25rem;font-weight:800}
+.auth-social span:nth-child(2){color:#34a853}.auth-social span:nth-child(3){color:#1877f2}
+.auth-or{display:flex;align-items:center;gap:14px;margin:0 0 22px;color:#a4a4a4;font-size:.78rem}
+.auth-or:before,.auth-or:after{content:"";height:1px;flex:1;background:#ffffff1b}
+.auth-choice-copy{min-height:64px;color:#c3c3c8;text-align:center;font-size:.9rem;line-height:1.55;margin:0 0 22px}
+.auth-primary{width:100%;min-height:48px;padding:12px 18px;border:0;border-radius:999px;background:#fff;color:#2858ed;font-weight:700;transition:transform .2s,box-shadow .2s}
+.auth-choice-signup .auth-primary{color:#8c2be6}
+.auth-primary:hover{transform:translateY(-2px);box-shadow:0 10px 28px #0005}
+.auth-switch{margin:18px 0 0;text-align:center;color:#c4c4c9;font-size:.86rem}
+.auth-switch button{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.auth-legal{margin:auto 0 0;padding-top:22px;text-align:center;color:#b9b9c2;font-size:.72rem;line-height:1.6}
+.auth-legal a{text-decoration:underline;text-underline-offset:2px;color:#fff}
+#auth .oda-flow-card{padding:26px 22px 18px;background:linear-gradient(155deg,#101010,#090909 65%,#171020);border:1px solid #ffffff16;border-radius:24px;box-shadow:0 18px 48px #0008}
+#auth .oda-flow-card h2{font-size:clamp(1.55rem,3vw,2rem);margin-bottom:8px}
+#auth .oda-flow-help{color:#c2c2ca;opacity:1}
+#auth .oda-flow-card .field{height:50px;border-radius:999px;border:1px solid #ffffff20;background:#ffffff0c;padding:0 18px;color:#fff}
+#auth .oda-flow-card .field:focus{border-color:#5279ff;outline:3px solid #5279ff2a}
+#auth .oda-flow-card .main{min-height:48px;border-radius:999px;background:#fff;color:#2858ed}
+#auth .oda-flow-actions{justify-content:center}
+#auth .oda-flow-actions .link{color:#d7d7e0;text-decoration:none}
+@media(max-width:680px){
+ #auth{width:min(94vw,460px);max-width:460px;padding:14px;border-radius:24px}
+ #flowHost{max-height:calc(88dvh - 58px)}
+ .auth-choice-grid{grid-template-columns:1fr;gap:14px;padding:2px}
+ .auth-choice{min-height:0;padding:24px 20px 20px;border-radius:22px}
+ .auth-choice h2{margin-bottom:16px}
+ .auth-social{margin-bottom:18px}
+ .auth-or{margin-bottom:16px}
+ .auth-choice-copy{min-height:0;margin-bottom:16px}
+ .auth-legal{padding-top:16px}
+}
+@media(prefers-reduced-motion:reduce){.auth-primary{transition:none}}
 </style>
 <script>document.documentElement.classList.add("js")</script></head>
 <body>
@@ -220,9 +267,9 @@ function actionButton(action,label){return '<button class="link" type="button" d
 function render(){
  if(!host)return;
  var m="ODA Stay";
- if(flow.view==="PUBLIC"){host.innerHTML='<section class="card oda-flow-card"><h2>ODA Stay</h2><p class="oda-flow-help">Sign in or create an account to continue.</p><button class="pill main" type="button" data-action="login" style="width:100%">Login</button><button class="pill" type="button" data-action="signup" style="width:100%;margin-top:10px">Sign Up</button></section>';return;}
- if(flow.view==="LOGIN"){host.innerHTML=formMarkup("Welcome back","Sign in with your registered phone or email and six-digit PIN.",[{name:"identifier",label:"Phone number or business email",required:true,autocomplete:"username"},{name:"pin",label:"Six-digit PIN",type:"password",inputmode:"numeric",pattern:"[0-9]{6}",maxlength:"6",required:true,autocomplete:"current-password"}],"Continue",actionButton("forgot","Forgot PIN?")+" "+actionButton("pin-setup","Set up your PIN")+" "+actionButton("signup","Create an account"));return;}
- if(flow.view==="SIGNUP"){host.innerHTML=formMarkup("Create your ODA Stay account","We will verify your phone before starting or resuming onboarding.",[{name:"name",label:"Your full name",required:true,autocomplete:"name"},{name:"phone",label:"Telephone",type:"tel",required:true,autocomplete:"tel"}],"Continue to phone verification",actionButton("login","Already have an account? Login"));return;}
+ if(flow.view==="PUBLIC"){host.innerHTML='<section class="auth-choice-grid" aria-label="Sign in or create an account"><article class="auth-choice auth-choice-login"><h2>Sign in</h2><div class="auth-social" aria-label="Other sign-in options"><span aria-label="Apple"></span><span aria-label="Google">G</span><span aria-label="Facebook">f</span></div><div class="auth-or"><span>OR</span></div><p class="auth-choice-copy">Continue with your registered email or phone and ODA Stay PIN.</p><button class="auth-primary" type="button" data-action="login">Sign in</button><p class="auth-switch">Don’t have an account? <button type="button" data-action="signup">Sign up</button></p><p class="auth-legal">By continuing, you agree to the Terms of Service and Privacy Policy.</p></article><article class="auth-choice auth-choice-signup"><h2>Create an Account</h2><div class="auth-social" aria-label="Other sign-up options"><span aria-label="Apple"></span><span aria-label="Google">G</span><span aria-label="Facebook">f</span></div><div class="auth-or"><span>OR</span></div><p class="auth-choice-copy">Create your ODA Stay account and verify your phone to begin property onboarding.</p><button class="auth-primary" type="button" data-action="signup">Create Account</button><p class="auth-switch">Do you have an account? <button type="button" data-action="login">Sign in</button></p><p class="auth-legal">By continuing, you agree to the <a href="/terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.</p></article></section>';return;}
+ if(flow.view==="LOGIN"){host.innerHTML=formMarkup("Sign in","Use the email address or phone number registered with your ODA Stay account and your six-digit PIN.",[{name:"identifier",label:"Email Address or Phone Number",required:true,autocomplete:"username"},{name:"pin",label:"Six-digit PIN",type:"password",inputmode:"numeric",pattern:"[0-9]{6}",maxlength:"6",required:true,autocomplete:"current-password"}],"Sign in",actionButton("forgot","Forgot PIN?")+" "+actionButton("pin-setup","Set up your PIN")+" "+actionButton("signup","Create an account"));return;}
+ if(flow.view==="SIGNUP"){host.innerHTML=formMarkup("Create an Account","Start your ODA Stay account. We will verify your phone before property onboarding.",[{name:"name",label:"Full Name",required:true,autocomplete:"name"},{name:"phone",label:"Phone Number",type:"tel",required:true,autocomplete:"tel"}],"Continue",actionButton("login","Already have an account? Sign in"));return;}
  if(flow.view==="OTP_VERIFICATION"){host.innerHTML=formMarkup("Verify your phone","Enter the real one-time code sent by ODA. The code is used only for this request.",[{name:"code",label:"One-time code",type:"text",inputmode:"numeric",maxlength:"8",required:true,autocomplete:"one-time-code"}],"Verify code",actionButton("resend-signup","Resend code")+" "+actionButton("signup","Back"));return;}
  if(flow.view==="BUSINESS_ONBOARDING"){
   var step=flow.step||"VALUE_EXPERIENCE";
