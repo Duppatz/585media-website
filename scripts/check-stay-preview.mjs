@@ -20,7 +20,10 @@ try {
     await page.route("**/*",r=>r.abort());
     await page.setContent(pageHTML);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+    assert.equal(await page.locator(".bell").isVisible(),false);
+    await page.locator("#services summary").click();
     await page.locator(".bell").click();
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);;
     assert.equal(await page.locator(".deskTopics [aria-pressed=true]").innerText(),"Guests");
     const topics=page.locator(".deskTopics button");
     for(let i=0;i<4;i++) {
