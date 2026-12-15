@@ -73,25 +73,45 @@ footer{max-width:1200px;margin:60px auto 0;padding:40px 24px calc(30px + env(saf
 .js .rv{opacity:0;transform:translateY(30px);transition:.8s}.js .rv.in{opacity:1;transform:none}
 dialog{margin:auto;border:0;border-radius:22px;padding:26px;background:#1B1B18;color:var(--ink);max-width:360px}
 dialog::backdrop{background:#1b1b1859;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-#auth{--bg:#14573A;--mid:#0c0c0b;--ink:#F6ECE0;--line:#f6ece040;width:min(94vw,420px);max-width:420px;background:#1B1B18;border:1px solid #f6ece026}
-#auth .tabs{display:flex;gap:8px;margin-bottom:18px}
-#auth .pill{padding:9px 18px;border-radius:99px;background:#0c0c0b}
-#auth .tabs [aria-pressed=true],#auth .main{background:#F6ECE0;color:#1B1B18;font-weight:600}
-#auth label{display:block;font-size:.85rem;margin-bottom:6px}
-#auth .field{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:#0c0c0b;padding:0 14px;margin-bottom:14px;display:block}
-#auth .pin{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
-#auth .pin span{height:52px;border-radius:12px;border:1px solid var(--line);background:#0c0c0b;display:grid;place-items:center;font-size:1.5rem}
-#auth .pin input{position:absolute;inset:0;width:100%;opacity:0;font-size:16px}
-#auth .pin input:focus~span.on{border-color:#E2EBE3}
-#auth .row{display:flex;gap:8px;margin-top:16px}#auth .row .main{flex:1}#auth .main{width:100%;padding:12px}
-#auth .link{margin-top:14px;font-size:.9rem;text-decoration:underline}#auth .msg.err{color:#ffc2b5}
-#reg .main{margin-top:14px}
-#auth .hint{margin-top:12px;color:var(--mute);font-size:.9rem}
-#auth .link{display:block;margin-top:14px;font-size:.9rem;text-decoration:underline;text-align:center}
+#auth{color:#f9f7f1;width:min(420px,calc(100vw - 30px));max-width:none;max-height:calc(100dvh - 26px);padding:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;border-radius:32px;border:1px solid #ffffff20;background:radial-gradient(ellipse 90% 42% at 50% 108%,#28845a 0%,#14573a 42%,transparent 100%),linear-gradient(#090b0a,#090c0a 55%,#0c2117);box-shadow:0 35px 98px #0009,inset 0 1px #ffffff09;text-align:center;font:400 14px/1.5 Inter,system-ui,sans-serif}
+#auth::backdrop{background:#060907ab;backdrop-filter:blur(17px)}
+#authBody{padding:38px 34px 25px}
+#auth #x{position:absolute;right:13px;top:13px;width:36px;height:36px;line-height:1;border-radius:50%;color:#bbbbba;font-size:24px;z-index:2;background:#131714cc}
+#auth #x:hover{color:white;background:#ffffff20}
+.authMark{display:flex;align-items:center;justify-content:center;gap:7px;font-size:29px;letter-spacing:-1.7px;font-weight:700;line-height:1}
+.authMark img{object-fit:contain}
+#auth h2{font:600 30px/1.24 Inter,system-ui,sans-serif;letter-spacing:-1px;margin:24px 0 0;outline:none}
+#authHelp{color:#bcc2bd;max-width:29ch;margin:10px auto 0;line-height:1.55;text-wrap:balance}
+#authHelp:empty,#auth #msg:empty{display:none}
+#access{margin-top:28px}
+#auth .entry{display:flex;align-items:center;text-align:left;gap:11px;background:#ffffff0c;border:1px solid #ffffff21;border-radius:40px;padding:0 18px;min-height:54px;margin-top:14px;color:#b8bdb9;transition:border-color .2s,box-shadow .2s}
+#auth .entry:focus-within{border-color:#8fd3a8;box-shadow:0 0 0 3px #8fd3a815}
+#auth .entry span{padding-right:12px;border-right:1px solid #ffffff24;color:#edece7;font-size:15px}
+#auth .entry input,#auth .entry select{min-width:0;flex:1;width:100%;font-size:16px;line-height:1.4;color:white;background:transparent;border:none;outline:0;height:52px;padding:0}
+#auth option{background:#121714}
+#auth input::placeholder{font-size:15px;letter-spacing:0;color:#a4aaa6;opacity:1}
+#auth input[inputmode=numeric]{letter-spacing:.24em}
+#auth svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+#reveal{display:grid;place-items:center;width:42px;height:44px;margin-right:-10px}
+#reveal[aria-pressed=true],#auth #forgot{color:#98ddb2}
+#auth #forgot{padding:13px 8px 2px;font-weight:500}
+#auth #msg{margin:14px 0 0;color:#ffbfac;text-wrap:balance}
+#auth #msg.ok{color:#b0f0cb}
+#auth .main{background:#fcfaf5;color:#10452f;border-radius:40px;min-height:51px;font-size:16px;font-weight:700;width:100%;padding:12px 8px;margin-top:24px;box-shadow:0 6px 25px #0003}
+#auth .main:hover{background:#e5f7e9}
+#auth button:disabled{opacity:.68}
+#auth .authSwitch{margin:19px 0 0;color:#c9d6cd}
+#switchAuth{font-weight:700;color:white;padding:4px}
+#auth #setup{font-size:13px;color:#dfede3;padding:6px 10px}
+#auth .authFoot{display:flex;align-items:center;gap:15px;margin-top:19px;color:#d4e5da;font-size:12px}
+.authFoot:before,.authFoot:after{content:"";height:1px;background:#ffffff2a;flex:1}
+#auth .authFoot a:hover,#auth #forgot:hover,#switchAuth:hover,#auth #setup:hover{text-decoration:underline}
+#registration iframe{display:block;width:100%;height:min(735px,calc(100dvh - 30px));border:0}
+#registration.codeStep iframe{height:min(480px,calc(100dvh - 30px))}
+@media(max-width:440px),(max-height:620px){#authBody{padding:28px 21px 22px}#auth h2{font-size:27px;margin-top:19px}#access{margin-top:22px}#auth .authFoot{margin-top:14px}}
 @media(max-width:440px){
   header{padding:14px 8px;gap:8px}.acts{gap:5px}.acts>*{padding:10px 12px}
   nav :is(a,button){padding:10px 8px;white-space:nowrap}
-  #auth{padding:20px}#auth .tabs .pill{padding:9px 13px}
 }
 #note .btn{display:inline-block;margin-top:18px;padding:10px 20px;border-radius:99px;background:#F6ECE0;color:#1B1B18}
 @media(max-width:900px){
@@ -119,16 +139,6 @@ header{grid-template-columns:auto 1fr;padding:16px}nav{grid-row:2;grid-column:1/
   <ul class="pills"><li>Hotels</li><li>Lodges</li><li>Airbnb</li><li>Accommodation businesses</li></ul>
 </main>
 </div>
-
-<div id="pinHome" hidden><form class="card" id="access" novalidate>
-    <label for="loginPhone">WhatsApp phone number</label>
-    <input class="field" id="loginPhone" type="tel" required autocomplete="username">
-    <label for="pin">Six-digit PIN</label>
-    <div class="pin"><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-    <div class="row"><button class="pill main" id="submit">Continue</button><button class="pill" type="button" id="clear">Clear</button></div>
-    <div id="msg" class="msg" role="status" aria-live="polite"></div>
-    <a class="link" target="_top" href="https://api.585media.co.tz/dashboard?section=oda-stay">Forgot PIN?</a><a class="link" target="_top" href="https://api.585media.co.tz/dashboard?section=oda-stay&amp;setup=1&amp;channel=whatsapp">Set up your first PIN</a>
-  </form></div>
 
 <section class="blk" id="services"><div class="head rv"><h2>What Stay does <em>for you</em></h2><p>From the front desk to the kitchen, in one system.</p></div><div class="grid4"><article class="svc rv"><div class="ico"><svg viewBox="0 0 64 64" width="72" height="72" fill="none" stroke="#8fd3a8" stroke-width="2.5" stroke-linejoin="round" style="filter:drop-shadow(0 0 10px #4fd18a)"><rect x="10" y="22" width="44" height="30" rx="3"/><path d="M10 34h44M18 22v-8h28v8"/></svg></div><h3>Rooms and bookings</h3><p>See which rooms are free, booked or being cleaned, with a booking calendar.</p></article><article class="svc rv"><div class="ico"><svg viewBox="0 0 64 64" width="72" height="72" fill="none" stroke="#8fd3a8" stroke-width="2.5" stroke-linejoin="round" style="filter:drop-shadow(0 0 10px #4fd18a)"><rect x="10" y="10" width="18" height="18" rx="2"/><rect x="36" y="10" width="18" height="18" rx="2"/><rect x="10" y="36" width="18" height="18" rx="2"/><path d="M38 38h6v6h-6zM48 48h6v6h-6z"/></svg></div><h3>Guest QR and check-in</h3><p>Room, property and reception QR codes, so guests order and ask for help from their phone.</p></article><article class="svc rv"><div class="ico"><svg viewBox="0 0 64 64" width="72" height="72" fill="none" stroke="#8fd3a8" stroke-width="2.5" stroke-linejoin="round" style="filter:drop-shadow(0 0 10px #4fd18a)"><rect x="14" y="10" width="36" height="46" rx="4"/><path d="M22 24l4 4 8-8M22 40h20"/></svg></div><h3>Staff tasks</h3><p>Requests go to the right person by WhatsApp and SMS, and completed work is recorded.</p></article><article class="svc rv"><div class="ico"><svg viewBox="0 0 64 64" width="72" height="72" fill="none" stroke="#8fd3a8" stroke-width="2.5" stroke-linejoin="round" style="filter:drop-shadow(0 0 10px #4fd18a)"><path d="M12 8h40v48l-8-5-6 5-6-5-6 5-6-5-8 5z"/><path d="M22 22h20M22 32h14"/></svg></div><h3>Payments and receipts</h3><p>Guests pay through Lipa and receive the receipt inside WhatsApp.</p></article></div></section>
 
@@ -160,83 +170,235 @@ header{grid-template-columns:auto 1fr;padding:16px}nav{grid-row:2;grid-column:1/
   <div><h4>Legal</h4><a href="/privacy-policy" target="_top">Privacy Policy</a><a href="/terms/" target="_top">Terms of Service</a></div></div>
   <p class="copy">© <span id="year"></span> 585 Media Group Limited. All rights reserved.</p>
 </footer>
-<dialog id="auth" aria-label="Login or sign up">
-<div class="tabs"><button class="pill" data-tab="login">Login</button><button class="pill" data-tab="signup">Sign Up</button><button class="pill" id="x" aria-label="Close" style="margin-left:auto">✕</button></div>
-<!-- Keep OTPs, device keys and PINs on the same origin as the shared session.
-     This page runs inside App.jsx. The dashboard only permits same-origin frames. -->
-<div id="loginSlot"></div>
-<form class="card" id="reg" method="post" target="_top" action="https://api.585media.co.tz/stay/signup?entry=stay&amp;channel=whatsapp">
-<label>Business name<input class="field" name="business" required autocomplete="organization"></label>
-<label>Property type<select class="field" name="type" required><option value="">Choose one</option><option>Hotel</option><option>Lodge</option><option>Airbnb</option><option>Other accommodation</option></select></label>
-<label>Your full name<input class="field" name="name" required autocomplete="name"></label>
-<label>WhatsApp phone number<input class="field" name="phone" type="tel" required autocomplete="tel"></label>
-<p class="hint">Verify your number, complete registration and then create your six-digit PIN.</p><button class="pill main" style="width:100%">Continue to WhatsApp verification</button>
-<div class="msg" id="regMsg" role="status"></div>
-</form>
+<dialog id="auth" aria-labelledby="authTitle">
+  <button id="x" aria-label="Close" type="button">×</button>
+  <div id="authBody">
+    <div class="authMark"><img id="authLogo" alt="" width="38" height="38">oda</div>
+    <h2 id="authTitle" tabindex="-1">Sign in</h2>
+    <p id="authHelp"></p>
+    <form id="access" novalidate>
+      <label id="phoneField" class="entry">
+        <svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg>
+        <span>+255</span>
+        <input type="tel" inputmode="tel" id="loginPhone" placeholder="Phone number" autocomplete="tel-national" aria-label="Tanzanian phone number" maxlength="20">
+      </label>
+      <label id="channelField" class="entry" hidden><select id="resetChannel" aria-label="Receive recovery code by"></select></label>
+      <label id="emailField" class="entry" hidden><input id="resetEmail" type="email" autocomplete="email" placeholder="Registered email" aria-label="Registered email"></label>
+      <label class="entry" id="codeField" hidden><input id="code" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" aria-label="Verification code"></label>
+      <div class="entry" id="pinField">
+        <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v3"/></svg>
+        <input id="pin" type="password" maxlength="6" inputmode="numeric" placeholder="ODA PIN" aria-label="ODA PIN" autocomplete="current-password">
+        <button type="button" id="reveal" aria-label="Show PIN" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
+      <label id="confirmField" class="entry" hidden><input type="password" id="confirmPin" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Confirm PIN" aria-label="Confirm PIN"></label>
+      <button type="button" id="forgot">Forgot PIN?</button>
+      <p role="status" id="msg" aria-live="polite"></p>
+      <button class="main" id="submit">Sign in</button>
+    </form>
+    <p class="authSwitch"><span id="prompt"></span> <button id="switchAuth" type="button"></button></p>
+    <button id="setup" type="button">Set up your first PIN</button>
+    <div class="authFoot"><a target="_blank" rel="noopener noreferrer" href="/privacy-policy">Privacy Policy</a></div>
+  </div>
+  <div id="registration" hidden></div>
 </dialog>
 <dialog id="note" aria-labelledby="noteTitle"><h3 id="noteTitle"></h3><p id="noteText"></p><form method="dialog"><button class="btn solid">Close</button></form></dialog>
 <script>
 const $ = id => document.getElementById(id);
 $("year").textContent = new Date().getFullYear();
 
-const pin = $("pin"), loginPhone = $("loginPhone"), boxes = [...document.querySelectorAll(".pin span")];
-
-function paint(){
-  pin.value = pin.value.replace(/\D/g, "").slice(0, 6);
-  boxes.forEach((b, i) => {
-    b.textContent = i < pin.value.length ? "•" : "";
-    b.className = i === Math.min(pin.value.length, 5) ? "on" : "";
-  });
+const auth = $("auth"), apiOrigin = "https://api.585media.co.tz";
+$("authLogo").src = document.querySelector("header .brand img").src;
+const phoneInput = $("loginPhone"), pin = $("pin"), host = $("registration");
+let mode, phase, pending, timer, channels = [];
+function say(message="",ok=false){
+  $("msg").textContent=message;
+  $("msg").className=ok?"ok":"err";
 }
-function say(text, type = ""){ $("msg").textContent = text; $("msg").className = "msg " + type; }
-pin.addEventListener("input", () => { paint(); say(""); });
-$("clear").onclick = () => { pin.value = ""; paint(); say(""); pin.focus(); };
-
-$("access").addEventListener("submit", async e => {
-  e.preventDefault();
-  if (!loginPhone.value.trim() || !loginPhone.validity.valid) { say("Enter a valid WhatsApp number.", "err"); return loginPhone.focus(); }
-  if (pin.value.length !== 6) { say("Enter all six digits of your PIN.", "err"); return pin.focus(); }
-  if ($("submit").disabled) return;
-  $("submit").disabled = true; $("submit").textContent = "Checking…";
-  try {
-    const response = await fetch("https://api.585media.co.tz/api/dashboard/auth/login-pin", {
-      method: "POST", credentials: "include", redirect: "error",
-      headers: {"Content-Type":"application/json"}, signal: AbortSignal.timeout(20000),
-      body: JSON.stringify({phone:loginPhone.value.trim(), pin:pin.value})
-    });
-    if (response.ok && (await response.json()).success === true) {
-      window.top.location.href = "https://api.585media.co.tz/oda-stay";
-    } else say([423,429].includes(response.status) ? "Please wait before trying again." : "Check your phone number and PIN.", "err");
-  } catch { say("Unable to confirm sign-in. Please try again.", "err"); }
-  pin.value = ""; paint();
-  $("submit").disabled = false; $("submit").textContent = "Continue";
-});
-
-paint();
-const auth = $("auth");
-function tab(name){
-  $("loginSlot").hidden = name !== "login";
-  $("reg").hidden = name !== "signup";
-  auth.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === name));
+function mask(){
+  pin.type="password";
+  $("reveal").setAttribute("aria-label","Show PIN");
+  $("reveal").setAttribute("aria-pressed","false");
 }
-document.querySelectorAll("[data-auth]").forEach(b => b.onclick = () => {
-  $("loginSlot").append($("access"));
-  tab(b.dataset.auth);
-  auth.showModal();
-  auth.querySelector('[aria-pressed="true"]').focus();
-});
-auth.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => tab(b.dataset.tab));
-$("x").onclick = () => auth.close();
-
-$("reg").addEventListener("submit", event => {
-  const phone = event.currentTarget.elements.phone;
-  if (!/^(?:\+?255|0)?[67]\d{8}$/.test(phone.value.replace(/[\s()-]/g, ""))) {
-    event.preventDefault();
-    $("regMsg").textContent = "Enter a Tanzanian WhatsApp number.";
-    phone.focus();
+$("reveal").onclick=()=>{
+  if(pin.type==="text") return mask();
+  pin.type="text";
+  $("reveal").setAttribute("aria-label","Hide PIN");
+  $("reveal").setAttribute("aria-pressed","true");
+};
+function clearProof(){
+  mask();
+  pin.value=$("confirmPin").value=$("code").value="";
+}
+function unload(){
+  clearTimeout(timer);
+  host.replaceChildren();
+  host.hidden=true;
+  $("authBody").hidden=false;
+}
+function busy(value){
+  $("access").setAttribute("aria-busy",String(value));
+  $("x").disabled=value&&mode==="reset"&&phase==="set";
+  for(const field of auth.querySelectorAll("form input,form button,form select,#switchAuth,#setup")) field.disabled=value;
+  if(value) $("submit").textContent="Please wait…";
+}
+function show(next,step="start"){
+  unload(); clearProof(); say(); busy(false);
+  mode=next; phase=step;
+  const login=mode==="login", create=mode==="signup", reset=mode==="reset";
+  const code=step==="code", set=step==="set", first=step==="start", finish=step==="logout";
+  const channel=reset?$("resetChannel").value:"whatsapp";
+  const via=channel==="sms"?"SMS":channel==="email"?"email":"WhatsApp";
+  $("authTitle").textContent=finish?"PIN updated":code?"Enter your code":set?(reset?"Choose a new PIN":"Create your PIN"):
+    login?"Sign in":create?"Create an account":reset?"Forgot PIN?":"Set up your PIN";
+  $("authHelp").textContent=finish?"Sign out of this session to continue.":code?"Enter the six-digit code sent by "+via+" if your details match.":set?"Use six digits for your ODA PIN.":
+    login?"":create?"Verify your phone number with WhatsApp.":reset?(channel?"Receive a recovery code by "+via+".":"Checking available recovery options…"):"Verify your number with WhatsApp to create your first PIN.";
+  $("phoneField").hidden=!first;
+  $("pinField").hidden=!(login||set);
+  pin.placeholder=login?"ODA PIN":"New PIN";
+  pin.autocomplete=login?"current-password":"new-password";
+  pin.setAttribute("aria-label",pin.placeholder);
+  $("codeField").hidden=!code;
+  $("confirmField").hidden=!set;
+  $("forgot").hidden=$("setup").hidden=!login;
+  $("emailField").hidden=!(reset&&first&&channel==="email");
+  $("channelField").hidden=!(reset&&first&&channels.length>1);
+  $("submit").textContent=finish?"Return to sign in":code?"Verify code":set?"Save PIN":login?"Sign in":reset?"Send code":"Continue with WhatsApp";
+  $("submit").disabled=reset&&first&&!channel;
+  $("prompt").textContent=login?"New to ODA?":create?"Already have an account?":"";
+  $("switchAuth").textContent=login?"Create an account":create?"Sign in":"Back to sign in";
+  $("switchAuth").hidden=finish;
+  auth.scrollTop=0;
+  if(auth.open) $("authTitle").focus({preventScroll:true});
+}
+function openRegistration(checkOnly){
+  const frame=document.createElement("iframe");
+  frame.title="ODA account verification and business details";
+  frame.dataset.check=checkOnly?"yes":"no";
+  frame.src=apiOrigin+"/stay/signup?entry=stay&channel=whatsapp&inline=1";
+  frame.referrerPolicy="origin";
+  host.replaceChildren(frame);
+  timer=setTimeout(()=>{
+    unload(); busy(false);
+    show(mode);
+    say("Could not load verification. Check your connection and try again.");
+  },20000);
+}
+function workspace(){
+  clearProof();
+  window.top.location.href=apiOrigin+"/oda-stay";
+}
+window.addEventListener("message",event=>{
+  const frame=host.firstElementChild;
+  if(!auth.open||!frame||event.origin!==apiOrigin||event.source!==frame.contentWindow) return;
+  const data=event.data;
+  if(data?.type==="ODA_INLINE_READY"){
+    clearTimeout(timer);
+    if(frame.dataset.check==="yes"){
+      channels=["sms","email"].filter(c=>data.channels?.includes(c));
+      $("resetChannel").replaceChildren(...channels.map(c=>new Option(c==="sms"?"SMS":"Email",c)));
+      show("reset");
+      if(!channels.length) $("authHelp").textContent="PIN recovery is temporarily unavailable. Please contact ODA support.";
+    }else if(mode==="signup"&&phase==="start"){
+      phase="verify";
+      busy(false);
+      host.className="codeStep";
+      host.hidden=false; $("authBody").hidden=true;
+      frame.contentWindow.postMessage({type:"ODA_INLINE_PHONE",phone:phoneInput.value},apiOrigin);
+    }
+  }else if(mode==="signup"&&phase==="verify"){
+    if(data?.type==="ODA_INLINE_DETAILS") host.className="";
+    if(data?.type==="ODA_INLINE_SETUP") show("setup");
+    if(data?.type==="ODA_INLINE_AUTHENTICATED") workspace();
+    if(data?.type==="ODA_INLINE_BACK") show("signup");
   }
 });
-auth.addEventListener("close", () => { $("pin").value = ""; paint(); say(""); $("pinHome").append($("access")); });
+document.querySelectorAll("[data-auth]").forEach(b=>b.onclick=()=>{
+  show(b.dataset.auth);
+  auth.showModal();
+  $("authTitle").focus();
+});
+$("x").onclick=()=>auth.close();
+auth.addEventListener("cancel",e=>{if($("x").disabled) e.preventDefault()});
+auth.addEventListener("close",()=>{
+  if(auth.open) return;
+  pending?.abort();
+  pending=null; unload(); clearProof();
+  $("resetEmail").value=phoneInput.value="";
+});
+$("switchAuth").onclick=()=>show(mode==="login"?"signup":"login");
+$("forgot").onclick=()=>{
+  $("resetChannel").replaceChildren(); channels=[];
+  show("reset");
+  openRegistration(true);
+};
+$("resetChannel").onchange=()=>show("reset");
+$("setup").onclick=()=>show("setup");
+async function request(action,body,signal){
+  const response=await fetch(apiOrigin+"/api/dashboard/auth/"+action,{
+    method:"POST",credentials:"include",redirect:"error",cache:"no-store",
+    headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal
+  });
+  const result=await response.json();
+  if(!response.ok||result.success!==true){
+    const message=[423,429].includes(response.status)?"Please wait before trying again.":
+      response.status>=500?"This service is temporarily unavailable. Please try again later.":
+      action==="login-pin"?"Check your phone number and PIN.":action==="verify-code"?"Check your code. It may have expired.":"Check your details and try again.";
+    throw Object.assign(new Error(message),{display:true});
+  }
+}
+$("access").onsubmit=async event=>{
+  event.preventDefault();
+  if(pending||$("submit").disabled||!host.hidden) return;
+  say();
+  const match=phoneInput.value.replace(/[\s()-]/g,"").match(/^(?:\+?255|0)?([67]\d{8})$/);
+  if(!match){say("Enter a valid Tanzanian mobile number.");return phoneInput.focus()}
+  const phone="+255"+match[1], reset=mode==="reset";
+  if(mode==="signup"){
+    if(!/Android|iPhone|iPad|iPod|Mobile|IEMobile|Opera Mini/i.test(navigator.userAgent))
+      return say("Open 585media.co.tz on your smartphone to verify this device.");
+    phoneInput.value=match[1];
+    busy(true); openRegistration(false); return;
+  }
+  const channel=reset?$("resetChannel").value:"whatsapp", purpose=reset?"reset":"setup";
+  const email=channel==="email"?$("resetEmail").value.trim():"";
+  if(channel==="email"&&(!email||!$("resetEmail").validity.valid)) return say("Enter your registered email.");
+  if((mode==="login"||phase==="set")&&!/^\d{6}$/.test(pin.value)) return say("Your PIN must contain six digits.");
+  if(phase==="set"&&pin.value!==$("confirmPin").value) return say("The PINs do not match.");
+  if(phase==="code"&&!/^\d{6}$/.test($("code").value)) return say("Enter all six digits.");
+  const controller=pending=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),25000);
+  const call=(path,body)=>request(path,body,controller.signal);
+  const label=$("submit").textContent;
+  busy(true);
+  try{
+    if(mode==="login"){
+      await call("login-pin",{phone,pin:pin.value});
+      workspace();
+    }else if(phase==="start"){
+      await call("request-code",{phone,purpose,channel,email});
+      show(mode,"code");
+    }else if(phase==="code"){
+      await call("verify-code",{phone,purpose,email,code:$("code").value});
+      show(mode,"set");
+    }else{
+      if(phase==="set"){
+        await call("set-pin",{pin:pin.value});
+        if(!reset) return workspace();
+        phase="logout";
+      }
+      await call("logout",{});
+      show("login"); say("PIN updated. Sign in with your new PIN.",true);
+    }
+  }catch(error){
+    if(controller!==pending) return;
+    if(phase==="logout") show("reset","logout");
+    else { $("submit").textContent=label; clearProof(); }
+    say(error.display?error.message:"Could not confirm your request. Check your connection.");
+  }finally{
+    clearTimeout(timeout);
+    if(pending===controller){pending=null;busy(false)}
+  }
+};
 // Property-issued links carry the staff or guest token. Never substitute owner login.
 document.querySelectorAll("[data-guide]").forEach(b => b.onclick = () => {
   $("noteTitle").textContent = b.textContent;
