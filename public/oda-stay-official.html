@@ -18,7 +18,7 @@ nav{display:flex;gap:4px}nav :is(a,button){padding:8px 18px;border-radius:99px;f
 .solid,.ghost{padding:10px 22px;border-radius:99px;font-weight:600;font-size:.92rem;transition:.25s;display:inline-flex;align-items:center;gap:8px}
 .solid{background:var(--g);color:#fff;box-shadow:0 0 0 1px #8fd3a855,0 8px 30px #14573a99}.ghost{border:1px solid var(--line);background:#f6ece010}
 .solid:hover,.ghost:hover{transform:translateY(-3px)}.big{padding:15px 30px;font-size:1rem}
-.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:5vh 24px 60px;position:relative}
+.hero{flex-direction:column;align-items:center;text-align:center;position:relative}
 .badge{display:flex;align-items:center;gap:10px;background:#fff;color:#1B1B18;font-size:.85rem;padding:9px 18px;border-radius:99px;animation:in .8s both}
 .badge b{width:9px;height:9px;border-radius:50%;background:var(--g2)}
 h1{font-weight:700;font-size:clamp(2.4rem,6vw,5rem);line-height:1.12;letter-spacing:-.03em;margin:4vh 0 22px;animation:in .8s .1s both}
@@ -30,9 +30,6 @@ h1 em{font-size:1.18em}
 .pills{list-style:none;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px;padding:8px;border:1px solid var(--line);border-radius:99px;background:#f6ece00d}
 .pills li{padding:8px 22px;font-weight:600}
 @keyframes in{from{opacity:0;filter:blur(10px);transform:translateY(16px)}}
-.tag{position:absolute;padding:6px 14px;border-radius:10px;font-size:.78rem;font-weight:600;background:var(--g);color:#fff;animation:fl 5s ease-in-out infinite alternate}
-.tag i{position:absolute;top:-8px;right:-10px;border:7px solid transparent;border-bottom-color:inherit;border-left-color:currentColor;transform:rotate(-20deg)}
-.t1{left:5%;top:20%}.t2{right:5%;top:34%;background:#E2EBE3;color:#14573A;animation-delay:-2s}.t3{left:8%;top:62%;background:#F6ECE0;color:#1B1B18;animation-delay:-3s}
 @keyframes fl{to{transform:translate(10px,-12px)}}
 .blk{max-width:1120px;margin:auto;padding:100px 24px}
 .head{text-align:center;margin-bottom:48px}.head h2,h2{font-size:clamp(2rem,4.4vw,3.4rem);line-height:1.15;letter-spacing:-.03em}
@@ -152,10 +149,74 @@ dialog::backdrop{background:#1b1b1859;-webkit-backdrop-filter:blur(14px);backdro
 #note .btn{display:inline-block;margin-top:18px;padding:10px 20px;border-radius:99px;background:#F6ECE0;color:#1B1B18}
 @media(max-width:900px){
 header{grid-template-columns:auto 1fr;padding:16px}nav{grid-row:2;grid-column:1/-1;justify-content:center}.frame{border-radius:30px}
-.tag{display:none}.grid4,.plans,.grid2,.two,.steps{grid-template-columns:1fr}.fgrid{grid-template-columns:1fr 1fr}
+.grid4,.plans,.grid2,.two,.steps{grid-template-columns:1fr}.fgrid{grid-template-columns:1fr 1fr}
 .step{border-left:0;border-top:1px solid var(--line)}.blk{padding:64px 20px}.media{height:260px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.two>*{min-width:0}.send input{width:0}.fgrid>*{min-width:0;overflow-wrap:anywhere}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;width:min(1400px,100%);margin:auto;gap:0 3vw;padding:clamp(20px,5vh,66px) clamp(24px,5vw,80px) 38px}
+.heroCopy{text-align:left;min-width:0}
+.heroCopy h1{font-size:clamp(2.35rem,4.8vw,4.8rem);line-height:1.08;letter-spacing:-.044em;margin:0 0 24px;text-wrap:balance}
+.heroCopy em{color:var(--hi);display:inline-block;font-size:1.31em;letter-spacing:-.035em}
+.heroCopy .lead{max-width:46ch;font-size:clamp(1rem,1.24vw,1.13rem);line-height:1.65;color:#cbd5cc}
+.heroCopy .cta{justify-content:start}
+.heroCopy .pinlink{text-underline-offset:4px}
+.heroCopy .pinlink:hover{color:var(--ink)}
+.hero .for,.hero .pills{grid-column:1/-1;justify-self:center}
+.hero .for{margin-top:28px}
+.desk{position:relative;isolation:isolate;min-width:0;width:100%;max-width:600px;justify-self:center}
+.desk:before{content:"";position:absolute;z-index:-1;inset:-20%;background:radial-gradient(ellipse,#2f8f6370,#14573a42 42%,transparent 68%);pointer-events:none}
+.bell{width:100%;border-radius:18%;display:block;touch-action:manipulation}
+.bell svg{display:block;width:100%;height:auto;overflow:visible;pointer-events:none}
+.chime{opacity:0;transform-origin:299px 68px}
+.deskTopics{display:inline-flex;border-radius:42px;border:1px solid var(--line);background:#0c100ea8;padding:4px;max-width:100%}
+.deskTopics button{border-radius:32px;min-height:42px;padding:6px clamp(10px,1.25vw,20px);font-size:14px;font-weight:600;transition:color .16s,background .16s}
+.deskTopics button[aria-pressed=true]{background:var(--ink);color:var(--g)}
+.deskTopics button[aria-pressed=false]:hover{background:var(--g)}
+#deskDetail{min-height:4.6em;font-size:14px;color:#d5dfd8;max-width:44ch;margin:14px auto 0;text-wrap:balance}
+@media(prefers-reduced-motion:no-preference){
+  .desk{animation:in .65s .12s both}
+  .bell .roomCard{transition:transform .65s cubic-bezier(.17,.78,.22,1);transform-origin:320px 145px}
+  .bell:hover .roomCard,.bell:focus-visible .roomCard{transform:translate(9px,-12px) rotate(4deg)}
+  .cover{transform-origin:299px 275px}
+  .ringing .striker{animation:pressBell .43s ease-out}
+  .ringing .cover{animation:resonate .55s .08s ease-out}
+  .ringing .chime{animation:chime .5s .09s ease-out}
+  .ringing #deskDetail{animation:odaLift .32s ease-out}
+}
+@keyframes chime{0%{opacity:0;transform:scale(.78)}26%{opacity:1}100%{opacity:0;transform:scale(1.28)}}
+@keyframes pressBell{22%{transform:translateY(23px)}59%{transform:translateY(-4px)}80%{transform:translateY(2px)}}
+@keyframes resonate{11%,33%{transform:rotate(-1.6deg)}22%,44%{transform:rotate(1.6deg)}55%{transform:rotate(-.8deg)}66%{transform:rotate(.8deg)}}
+@media(max-width:900px){
+  .hero{display:flex;padding:34px 16px 35px}
+  .heroCopy{text-align:center}
+  .heroCopy .cta{justify-content:center;margin-top:24px}
+  .heroCopy h1{font-size:clamp(2.15rem,8vw,3.5rem);margin-bottom:16px}
+  .heroCopy .lead{margin:auto;font-size:15px}
+  .desk{max-width:440px;margin-top:22px}
+  .hero .for{margin-top:8px}
+  .hero .pills{border-radius:20px}
+  .hero .pills li{font-size:13px;padding:4px 8px}
+}
+@media(max-width:480px){
+  .hero{padding:22px 12px}
+  .desk{margin-top:38px}
+  .hero .big{font-size:14px;padding:13px 16px}
+  .heroCopy .pinlink{font-size:13px}
+  .deskTopics{display:flex;justify-content:space-between}
+  .deskTopics button{padding:6px 8px;font-size:13px}
+  .bell{max-width:305px;margin:auto}
+}
+@media(max-width:359px){
+  .send button{padding-inline:14px}
+  .send input{padding-inline:10px}
+  .deskTopics button{font-size:12px;padding:6px}
+  .hero .big{padding:12px 11px;font-size:13px}
+  .heroCopy h1{font-size:30px}
+  header .brand{font-size:15px;gap:6px}
+  .acts>*{padding:9px 10px;font-size:13px}
+}
+
 </style>
 <script>document.documentElement.classList.add("js")</script></head>
 <body>
@@ -166,11 +227,80 @@ header{grid-template-columns:auto 1fr;padding:16px}nav{grid-row:2;grid-column:1/
   <div class="acts"><button class="ghost" data-auth="login">Login</button><button class="solid" data-auth="signup">Sign Up</button></div>
 </header>
 <main class="hero">
-  <span class="tag t1">Rooms<i></i></span><span class="tag t2">Guests<i></i></span><span class="tag t3">Payments<i></i></span>
+  <div class="heroCopy">
   <h1>Run Your Whole <em>Property</em><br>From One Place.</h1>
   <p class="lead">ODA Stay is a Tanzanian-built system for hotels, lodges and Airbnb hosts. Rooms, bookings, guests, staff tasks and payments, together.</p>
   <div class="cta"><button class="solid big" data-auth="signup">Get Started →</button><a class="ghost big" href="tel:+255714950854">Talk to Sales</a></div>
   <button class="pinlink" data-auth="login">Already registered? Sign in with your PIN</button>
+  </div>
+<div class="desk" role="group" aria-label="Explore ODA Stay services">
+  <button type="button" class="bell" aria-label="Ring the desk bell to explore the next service">
+    <svg viewBox="0 0 600 425" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="metal">
+          <stop stop-color="#655748"/><stop offset=".07" stop-color="#ddccb1"/><stop offset=".12" stop-color="#fffdf2"/>
+          <stop offset=".25" stop-color="#ab906e"/><stop offset=".41" stop-color="#46372c"/><stop offset=".48" stop-color="#e9d6b5"/>
+          <stop offset=".63" stop-color="#fff9e8"/><stop offset=".83" stop-color="#bc9e70"/><stop offset=".94" stop-color="#55442d"/><stop offset="1" stop-color="#d5ba8f"/>
+        </linearGradient>
+        <linearGradient id="lacquer">
+          <stop stop-color="#12241c"/><stop offset=".06" stop-color="#387856"/><stop offset=".16" stop-color="#113e2d"/><stop offset=".26" stop-color="#082216"/><stop offset=".55" stop-color="#2c6f4e"/><stop offset=".93" stop-color="#04140d"/><stop offset="1" stop-color="#59826b"/>
+        </linearGradient>
+        <radialGradient id="dome" cx=".33" cy=".12" r=".83">
+          <stop stop-color="#fffef8"/><stop offset=".21" stop-color="#ead7b7"/><stop offset=".48" stop-color="#c6a373"/><stop offset=".61" stop-color="#a38766"/>
+          <stop offset=".68" stop-color="#5e4d3b"/><stop offset=".77" stop-color="#393129"/><stop offset=".87" stop-color="#9e815e"/><stop offset=".97" stop-color="#53442d"/><stop offset="1" stop-color="#ecdebc"/>
+        </radialGradient>
+        <linearGradient id="key" x1="0" y1="0" x2="1" y2="1">
+          <stop stop-color="#65af8a"/><stop offset=".28" stop-color="#216549"/><stop offset=".8" stop-color="#0c3322"/><stop offset="1" stop-color="#175439"/>
+        </linearGradient>
+        <linearGradient id="shine" x1=".15" x2=".92" y1="0" y2=".68">
+          <stop stop-color="#fff" stop-opacity=".98"/><stop offset=".3" stop-color="#fff" stop-opacity=".02"/><stop offset=".8" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".48"/>
+        </linearGradient>
+        <radialGradient id="floor"><stop stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+        <pattern id="etch" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 12L12 0" stroke="#fff" opacity=".16"/></pattern>
+      </defs>
+      <ellipse cx="300" cy="377" rx="294" ry="46" fill="url(#floor)"/>
+      <g class="roomCard"><g transform="translate(96 20) rotate(15 315 110) skewX(-8)">
+        <rect x="97" y="8" width="375" height="224" rx="24" fill="url(#lacquer)"/>
+        <rect x="98" y="1" width="375" height="224" rx="24" fill="url(#key)" stroke="#92d6ae" stroke-width="2"/>
+        <rect x="98" y="1" width="375" height="224" rx="24" fill="url(#etch)"/>
+        <path d="M125 32H170M125 42H151" fill="none" stroke="#f6ece0" stroke-width="3" stroke-linecap="round"/>
+        <text x="440" y="68" fill="#f6ece0" text-anchor="end" font-family="system-ui" font-size="39" font-weight="700" letter-spacing="-1">ODA Stay</text>
+        <text x="440" y="105" fill="#b6e3c8" text-anchor="end" font-family="system-ui" font-size="14" letter-spacing="4">ROOM KEY</text>
+        <path d="M422 165q10 11 0 22m7 -29q16 18 0 36m8 -44q22 26 0 52" fill="none" stroke="#f6ece0" stroke-width="3.8" stroke-linecap="round"/>
+      </g></g>
+      <g transform="translate(-20 1)">
+        <path d="M92 292v30a207 66 0 0 0 414 0v-30Z" fill="url(#lacquer)"/>
+        <path d="M92 309a207 66 0 0 0 414 0v6a207 66 0 0 1 -414 0Z" fill="url(#metal)"/>
+        <ellipse cx="299" cy="292" rx="207" ry="66" fill="#0d2c1e" stroke="url(#metal)" stroke-width="4"/>
+        <ellipse cx="299" cy="288" rx="193" ry="60" fill="url(#lacquer)"/>
+        <ellipse cx="299" cy="286" rx="185" ry="54" fill="#070e0b"/>
+        <g class="cover">
+          <path d="M122 270C137 248 120 129 278 111Q300 108 320 111C473 126 459 243 476 270a177 55 0 1 1 -354 0Z" fill="url(#dome)" stroke="url(#metal)" stroke-width="2"/>
+          <path d="M146 243Q165 127 276 120Q215 152 212 280Q172 269 146 243Z" fill="url(#shine)" opacity=".42"/>
+          <path d="M310 114Q423 135 432 268L459 243Q439 124 310 114Z" fill="url(#shine)"/>
+          <path d="M120 267a179 55 0 0 0 358 0v14a179 55 0 0 1 -358 0Z" fill="url(#metal)" stroke="#291e14" stroke-width="1"/>
+          <path d="M122 266a177 55 0 0 0 354 0" fill="none" stroke="#fffbe9" opacity=".8" stroke-width="2"/>
+          <ellipse cx="299" cy="119" rx="47" ry="14" fill="url(#metal)"/>
+          <ellipse cx="299" cy="115" rx="43" ry="12" fill="#463325"/>
+        </g>
+        <g class="striker">
+          <path d="M285 63v52a14 5 0 0 0 28 0V63Z" fill="url(#metal)"/>
+          <path d="M253 56v12a46 16 0 0 0 92 0V56Z" fill="url(#metal)"/>
+          <ellipse cx="299" cy="56" rx="46" ry="15" fill="#ead3ae" stroke="#fffaf2" stroke-width="2"/>
+        </g>
+        <g class="chime" stroke="#f6ece0" stroke-width="5" fill="none" stroke-linecap="round"><path d="M211 75Q190 66 189 43M199 89Q174 80 171 51M377 77Q402 66 404 42M394 89Q420 80 421 52"/></g>
+      </g>
+    </svg>
+  </button>
+  <div class="deskTopics" role="group" aria-label="Service highlights">
+    <button type="button" aria-pressed="true">Rooms</button>
+    <button type="button" aria-pressed="false">Guests</button>
+    <button type="button" aria-pressed="false">Staff</button>
+    <button type="button" aria-pressed="false">Payments</button>
+  </div>
+  <p id="deskDetail" aria-live="polite"></p>
+</div>
+
   <p class="for">Built for</p>
   <ul class="pills"><li>Hotels</li><li>Lodges</li><li>Airbnb</li><li>Accommodation businesses</li></ul>
 </main>
@@ -241,6 +371,22 @@ header{grid-template-columns:auto 1fr;padding:16px}nav{grid-row:2;grid-column:1/
 <script>
 const $ = id => document.getElementById(id);
 $("year").textContent = new Date().getFullYear();
+
+// The bell cycles the same descriptions already published in the service grid.
+const desk = document.querySelector(".desk");
+const topics = [...desk.querySelectorAll(".deskTopics button")];
+const descriptions = [...document.querySelectorAll("#services .svc p")];
+let activeTopic = 0;
+function exploreService(index){
+  activeTopic = index;
+  topics.forEach((button,i)=>button.setAttribute("aria-pressed",String(i===index)));
+  $("deskDetail").textContent = descriptions[index].textContent;
+  desk.classList.remove("ringing");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>desk.classList.add("ringing")));
+}
+topics.forEach((button,i)=>button.onclick=()=>exploreService(i));
+desk.querySelector(".bell").onclick=()=>exploreService((activeTopic+1)%topics.length);
+$("deskDetail").textContent=descriptions[0].textContent;
 
 const auth = $("auth"), apiOrigin = "https://api.585media.co.tz";
 $("authLogo").src = document.querySelector("header .brand img").src;

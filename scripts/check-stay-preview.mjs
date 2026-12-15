@@ -1,0 +1,43 @@
+// Run after npm run build. Provide the local Playwright Core module and Chrome
+// executable via QA_PLAYWRIGHT_PATH and QA_CHROME_PATH. Reject all remote I/O.
+import { readFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+import assert from "node:assert/strict";
+
+const { chromium } = await import(process.env.QA_PLAYWRIGHT_PATH
+  ? pathToFileURL(process.env.QA_PLAYWRIGHT_PATH).href : "playwright-core");
+const pageHTML = await readFile(new URL("../dist/oda-stay-official.html", import.meta.url), "utf8");
+const browser = await chromium.launch({executablePath: process.env.QA_CHROME_PATH || undefined});
+try {
+  for (const width of [320,390,820,1024,1366]) {
+    const page = await browser.newPage({
+      viewport: {width, height:820}, isMobile:width<500,
+      reducedMotion:width===320?"reduce":"no-preference"
+    });
+    page.setDefaultTimeout(4000);
+    const exceptions=[];
+    page.on("pageerror",e=>exceptions.push(e.name));
+    await page.route("**/*",r=>r.abort());
+    await page.setContent(pageHTML);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+    await page.locator(".bell").click();
+    assert.equal(await page.locator(".deskTopics [aria-pressed=true]").innerText(),"Guests");
+    const topics=page.locator(".deskTopics button");
+    for(let i=0;i<4;i++) {
+      await topics.nth(i).click();
+      assert.equal(await page.locator("#deskDetail").innerText(),await page.locator("#services .svc p").nth(i).textContent());
+      assert.equal(await topics.nth(i).getAttribute("aria-pressed"),"true");
+    }
+    await page.locator(".acts [data-auth=login]").click();
+    await page.locator("#pin").waitFor();
+    await page.locator("#switchAuth").click();
+    assert.equal(await page.locator("#authTitle").innerText(),"Create an account");
+    await page.keyboard.press("Escape");
+    await page.locator("#auth").waitFor({state:"hidden"});
+    assert.deepEqual(exceptions,[]);
+    console.log("PASS ODA Stay website",width);
+    await page.close();
+  }
+} finally {
+  await browser.close();
+}
