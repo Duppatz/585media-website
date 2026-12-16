@@ -19,9 +19,11 @@ try {
     page.on("pageerror",e=>exceptions.push(e.name));
     await page.route("**/*",r=>r.abort());
     await page.setContent(pageHTML);
+    await page.addScriptTag({path:new URL("../dist/oda-stay-art.js", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/,"$1")});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
     assert.equal(await page.locator(".bell").isVisible(),false);
     await page.locator("#services summary").click();
+    await page.waitForFunction(()=>document.querySelector(".bell canvas")?.width>300);
     await page.locator(".bell").click();
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);;
     assert.equal(await page.locator(".deskTopics [aria-pressed=true]").innerText(),"Guests");

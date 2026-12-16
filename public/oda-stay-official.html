@@ -73,82 +73,57 @@ footer{max-width:1200px;margin:60px auto 0;padding:40px 24px calc(30px + env(saf
 .js .rv{opacity:0;transform:translateY(30px);transition:.8s}.js .rv.in{opacity:1;transform:none}
 dialog{margin:auto;border:0;border-radius:22px;padding:26px;background:#1B1B18;color:var(--ink);max-width:360px}
 dialog::backdrop{background:#1b1b1859;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-#auth{color:#f9f7f1;width:min(420px,calc(100vw - 30px));max-width:none;max-height:calc(100dvh - 26px);padding:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;border-radius:32px;border:1px solid #ffffff20;background:radial-gradient(ellipse 90% 42% at 50% 108%,#28845a 0%,#14573a 42%,transparent 100%),linear-gradient(#090b0a,#090c0a 55%,#0c2117);box-shadow:0 35px 98px #0009,inset 0 1px #ffffff09;text-align:center;font:400 14px/1.5 Inter,system-ui,sans-serif}
-#auth::backdrop{background:#060907ab;backdrop-filter:blur(17px)}
-#authBody{padding:38px 34px 25px}
-#auth #x{position:absolute;right:13px;top:13px;width:36px;height:36px;line-height:1;border-radius:50%;color:#bbbbba;font-size:24px;z-index:2;background:#131714cc}
-#auth #x:hover{color:white;background:#ffffff20}
-.authMark{display:flex;align-items:center;justify-content:center;gap:7px;font-size:29px;letter-spacing:-1.7px;font-weight:700;line-height:1}
-.authMark img{object-fit:contain}
-#auth h2{font:600 30px/1.24 Inter,system-ui,sans-serif;letter-spacing:-1px;margin:24px 0 0;outline:none}
-#authHelp{color:#bcc2bd;max-width:29ch;margin:10px auto 0;line-height:1.55;text-wrap:balance}
-#authHelp:empty,#auth #msg:empty{display:none}
-#access{margin-top:28px}
-#auth .entry{display:flex;align-items:center;text-align:left;gap:11px;background:#ffffff0c;border:1px solid #ffffff21;border-radius:40px;padding:0 18px;min-height:54px;margin-top:14px;color:#b8bdb9;transition:border-color .2s,box-shadow .2s}
-#auth .entry:focus-within{border-color:#8fd3a8;box-shadow:0 0 0 3px #8fd3a815}
-#auth .entry span{padding-right:12px;border-right:1px solid #ffffff24;color:#edece7;font-size:15px}
-#auth .entry input,#auth .entry select{min-width:0;flex:1;width:100%;font-size:16px;line-height:1.4;color:white;background:transparent;border:none;outline:0;height:52px;padding:0}
-#auth option{background:#121714}
-#auth input::placeholder{font-size:15px;letter-spacing:0;color:#a4aaa6;opacity:1}
-#auth input[inputmode=numeric]{letter-spacing:.24em}
-#auth svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
-#reveal{display:grid;place-items:center;width:42px;height:44px;margin-right:-10px}
-#reveal[aria-pressed=true],#auth #forgot{color:#98ddb2}
-#auth #forgot{padding:13px 8px 2px;font-weight:500}
-#auth #msg{margin:14px 0 0;color:#ffbfac;text-wrap:balance}
-#auth #msg.ok{color:#b0f0cb}
-#auth .main{background:#fcfaf5;color:#10452f;border-radius:40px;min-height:51px;font-size:16px;font-weight:700;width:100%;padding:12px 8px;margin-top:24px;box-shadow:0 6px 25px #0003}
-#auth .main:hover{background:#e5f7e9}
-#auth button:disabled{opacity:.68}
-#auth .authSwitch{margin:19px 0 0;color:#c9d6cd}
-#switchAuth{font-weight:700;color:white;padding:4px}
-#auth #setup{font-size:13px;color:#dfede3;padding:6px 10px}
-#auth .authFoot{display:flex;align-items:center;gap:15px;margin-top:19px;color:#d4e5da;font-size:12px}
-.authFoot:before,.authFoot:after{content:"";height:1px;background:#ffffff2a;flex:1}
-#auth .authFoot a:hover,#auth #forgot:hover,#switchAuth:hover,#auth #setup:hover{text-decoration:underline}
-#registration iframe{display:block;width:100%;height:min(735px,calc(100dvh - 30px));border:0}
-#registration.codeStep iframe{height:min(480px,calc(100dvh - 30px))}
-@media(max-width:440px),(max-height:620px){#authBody{padding:28px 21px 22px}#auth h2{font-size:27px;margin-top:19px}#access{margin-top:22px}#auth .authFoot{margin-top:14px}}
-@media(max-width:440px){
-  header{padding:14px 8px;gap:8px}.acts{gap:5px}.acts>*{padding:10px 12px}
-  nav :is(a,button){padding:10px 8px;white-space:nowrap}
-}
-/* Keep motion local to authentication. All controls work before it finishes. */
-@keyframes odaArrive{
-  0%{opacity:0;transform:translateY(22px) scale(.94)}
-  72%{transform:translateY(-2px) scale(1.005)}
-  100%{opacity:1;transform:none}
-}
-@keyframes odaSpark{
-  from{transform:rotate(-70deg) scale(.7)}
-  65%{transform:rotate(10deg) scale(1.1);filter:drop-shadow(0 0 12px #72ef9daa)}
-  to{transform:none}
-}
-@keyframes odaSweep{from{transform:translateX(-135%) skewX(-24deg)}to{transform:translateX(340%) skewX(-24deg)}}
-@keyframes odaLift{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+#auth{box-sizing:border-box;position:fixed;inset:0;width:min(630px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);padding:0;margin:auto;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;background:var(--card);color:var(--ink);border:0;border-radius:12px;font:400 16px/1.5 Inter,system-ui,sans-serif;text-align:left;box-shadow:0 16px 54px #0005}
+#auth::backdrop{background:rgb(6 9 7 / 78%)}
+#auth [hidden],#authHelp:empty,#auth #msg:empty{display:none!important}
+#authBody{padding:0 16px 18px}
+#auth .authMark{height:60px;display:flex;align-items:center;gap:8px}
+#auth h2{margin:0;font:700 17px/1.35 Inter,system-ui,sans-serif;letter-spacing:-.3px;outline:0}
+#auth #x{position:absolute;right:5px;top:7px;width:44px;height:44px;background:none;font:400 28px/1 system-ui;color:var(--mute);z-index:2}
+#auth #x:hover,#auth #reveal:hover{color:var(--ink)}
+#authWelcome{display:block;font-size:19px;font-weight:700;letter-spacing:-.42px;line-height:1.5}
+#authHelp{margin:6px 0 0;color:var(--mute);font-size:14px}
+#auth .fieldTitle{display:block;font-weight:600;font-size:14px;line-height:20px;color:var(--mute);margin:16px 0 4px}
+#auth .fieldTitle:after{content:" *";color:#ff907f}
+#auth .fieldTitle:has(+[hidden]){display:none}
+#auth .entry{display:flex;align-items:center;padding:0 10px;height:42px;gap:10px;border-radius:12px;border:1px solid #f6ece03d;background:var(--bg);transition:border-color .25s}
+#auth .entry:focus-within{border-color:var(--ink)}
+#auth .entry>svg{display:none}
+#auth .entry span{font-weight:500;font-size:14px;color:var(--mute)}
+#auth .entry input,#auth .entry select{flex:1;min-width:0;background:none;font:inherit;color:inherit;padding:0;border:0;outline:none;height:100%;width:100%}
+#auth option{background:var(--card)}
+#auth input::placeholder{color:transparent}
+#auth input[inputmode=numeric]{letter-spacing:.22em}
+#auth svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+#auth button{font:600 15px/1.4 Inter,system-ui,sans-serif;transition:background-color .15s,transform .15s}
+#auth button:disabled{opacity:.62}
+#auth #reveal{display:grid;place-items:center;background:none;color:var(--mute);height:40px;width:40px;margin-right:-6px}
+#auth #reveal[aria-pressed=true]{color:var(--hi)}
+#auth #forgot{padding:9px 0 0;color:inherit}
+#auth #msg{margin:12px 0 0;font-size:14px;color:#ffb39f}
+#auth #msg.ok{color:var(--hi)}
+#auth .main,#auth #waLogin,#auth #setup{width:100%;border-radius:12px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:9px;color:var(--ink);background:#f6ece017;margin-top:12px}
+#auth .main{margin-top:16px;background:var(--ink);color:var(--bg)}
+#auth #waLogin{background:var(--g);color:white}
+#auth button:enabled:hover{filter:brightness(1.16)}
+#auth button:enabled:active{transform:scale(.985)}
+#auth .authFoot{display:flex;justify-content:center;gap:10px;align-items:center;color:var(--mute);margin-top:16px;font-size:13px}
+#otherLogin .authFoot{margin-top:30px;font-size:15px}
+#otherLogin .authFoot:before,#otherLogin .authFoot:after{content:"";flex:1;height:1px;background:var(--line)}
+#auth .authSwitch{color:var(--mute);text-align:center;margin:16px 0 0;font-size:15px}
+#auth #switchAuth{color:var(--ink);padding:0}
+#auth #forgot:hover,#auth #switchAuth:hover,#auth .authFoot a:hover{text-decoration:underline}
+#registration iframe{display:block;border:0;width:100%;height:min(735px,calc(100dvh - 32px))}
+#registration.codeStep iframe{height:min(480px,calc(100dvh - 32px))}
+@media(max-width:640px){#auth{width:100%;height:100dvh;max-height:100dvh;border-radius:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}#auth #x{top:calc(7px + env(safe-area-inset-top))}}
+@media(max-width:440px){header{padding:14px 8px;gap:8px}.acts{gap:5px}.acts>*{padding:10px 12px}nav :is(a,button){padding:10px 8px;white-space:nowrap}}
+@keyframes odaLift{from{opacity:0;transform:translateY(8px)}}
 @keyframes odaSpin{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:no-preference){
-  #auth[open]{animation:odaArrive .44s cubic-bezier(.22,.75,.26,1)}
-  #auth[open]::backdrop{animation:odaDim .28s ease-out}
-  @keyframes odaDim{from{opacity:0}to{opacity:1}}
-  #auth[open] .authMark img{animation:odaSpark .64s .06s cubic-bezier(.2,.7,.22,1) backwards}
-  #auth[open] .entry,#auth[open] .authSwitch,#auth #msg:not(:empty),#auth #registration:not([hidden]){animation:odaLift .32s ease-out backwards}
-  #auth[open] #pinField{animation-delay:.05s}
-  #auth[open] .authSwitch{animation-delay:.12s}
-  #auth .entry svg,#auth button{transition:transform .18s ease,color .18s ease,box-shadow .22s ease,background-color .22s ease}
-  #auth .entry:focus-within svg{color:#98ddb2;transform:scale(1.1)}
-  #auth .main{position:relative;overflow:hidden;isolation:isolate}
-  #auth .main::after{content:"";position:absolute;inset:0 auto 0 0;width:42%;pointer-events:none;background:linear-gradient(90deg,transparent,#79dfaa55,transparent);animation:odaSweep .85s .35s ease-in-out both}
-  #auth .main:enabled:hover{transform:translateY(-2px);box-shadow:0 7px 24px #7ce4ac42}
-  #auth #x:hover{transform:rotate(90deg)}
-  #auth button:enabled:active{transform:scale(.965)}
-  #auth .main:enabled:active{transform:scale(.975)}
-  #access[aria-busy=true] .main::before{content:"";display:inline-block;vertical-align:-2px;margin-right:10px;border:2px solid #14573a40;border-top-color:#14573a;border-radius:50%;width:13px;height:13px;animation:odaSpin .75s linear infinite}
+ #auth[open]{animation:odaLift .22s ease-out}
+ #auth #access[aria-busy=true] .main:before{content:"";width:14px;height:14px;border:2px solid #0003;border-top-color:var(--g);border-radius:50%;animation:odaSpin .7s linear infinite}
 }
-@media(prefers-reduced-motion:reduce){
-  #auth,#auth::backdrop,#auth *,#auth *::before,#auth *::after{animation:none!important;transition:none!important}
-}
-
+@media(prefers-reduced-motion:reduce){#auth *{transition:none!important}}
 #note .btn{display:inline-block;margin-top:18px;padding:10px 20px;border-radius:99px;background:#F6ECE0;color:#1B1B18}
 @media(max-width:900px){
 header{grid-template-columns:auto 1fr;padding:16px}nav{grid-row:2;grid-column:1/-1;justify-content:center}.frame{border-radius:30px}
@@ -161,8 +136,8 @@ header{grid-template-columns:auto 1fr;padding:16px}nav{grid-row:2;grid-column:1/
 #services details{margin:14px auto 0;max-width:480px}
 #services summary{cursor:pointer;width:fit-content;margin:auto;padding:6px}
 #services .bell{width:100%;max-width:365px;display:block;margin:auto;touch-action:manipulation}
-#services .bell svg{display:block;width:100%;overflow:visible;pointer-events:none}
-#services .chime{opacity:0;transform-origin:299px 68px}
+#services .bell{aspect-ratio:1.82;padding:0;border-radius:16px;overflow:hidden;color:inherit}
+#services .bell canvas{width:100%;height:100%;display:block;pointer-events:none}
 #services .deskTopics{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
 #services .deskTopics button{font-size:.9rem;padding:10px 14px}
 #services #deskDetail{min-height:4.8em;text-wrap:balance}
@@ -171,17 +146,8 @@ header{grid-template-columns:auto 1fr;padding:16px}nav{grid-row:2;grid-column:1/
 @media(max-width:420px){.two>*{min-width:0}.send input{width:0}.fgrid>*{min-width:0;overflow-wrap:anywhere}}
 @media(prefers-reduced-motion:no-preference){
   .desk{animation:in .65s .12s both}
-  .bell .roomCard{transition:transform .65s cubic-bezier(.17,.78,.22,1);transform-origin:320px 145px}
-  .bell:hover .roomCard,.bell:focus-visible .roomCard{transform:translate(9px,-12px) rotate(4deg)}
-  .cover{transform-origin:299px 275px}
-  .ringing .striker{animation:pressBell .43s ease-out}
-  .ringing .cover{animation:resonate .55s .08s ease-out}
-  .ringing .chime{animation:chime .5s .09s ease-out}
   .ringing #deskDetail{animation:odaLift .32s ease-out}
 }
-@keyframes chime{0%{opacity:0;transform:scale(.78)}26%{opacity:1}100%{opacity:0;transform:scale(1.28)}}
-@keyframes pressBell{22%{transform:translateY(23px)}59%{transform:translateY(-4px)}80%{transform:translateY(2px)}}
-@keyframes resonate{11%,33%{transform:rotate(-1.6deg)}22%,44%{transform:rotate(1.6deg)}55%{transform:rotate(-.8deg)}66%{transform:rotate(.8deg)}}
 </style>
 <script>document.documentElement.classList.add("js")</script></head>
 <body>
@@ -204,64 +170,7 @@ header{grid-template-columns:auto 1fr;padding:16px}nav{grid-row:2;grid-column:1/
 
 <section class="blk" id="services"><div class="head rv"><h2>What Stay does <em>for you</em></h2><p>From the front desk to the kitchen, in one system.</p><details><summary class="pinlink">Explore services</summary>
 <div class="desk" role="group" aria-label="Explore ODA Stay services">
-  <button type="button" class="bell" aria-label="Ring the desk bell to explore the next service">
-    <svg viewBox="0 0 600 425" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="metal">
-          <stop stop-color="#655748"/><stop offset=".07" stop-color="#ddccb1"/><stop offset=".12" stop-color="#fffdf2"/>
-          <stop offset=".25" stop-color="#ab906e"/><stop offset=".41" stop-color="#46372c"/><stop offset=".48" stop-color="#e9d6b5"/>
-          <stop offset=".63" stop-color="#fff9e8"/><stop offset=".83" stop-color="#bc9e70"/><stop offset=".94" stop-color="#55442d"/><stop offset="1" stop-color="#d5ba8f"/>
-        </linearGradient>
-        <linearGradient id="lacquer">
-          <stop stop-color="#12241c"/><stop offset=".06" stop-color="#387856"/><stop offset=".16" stop-color="#113e2d"/><stop offset=".26" stop-color="#082216"/><stop offset=".55" stop-color="#2c6f4e"/><stop offset=".93" stop-color="#04140d"/><stop offset="1" stop-color="#59826b"/>
-        </linearGradient>
-        <radialGradient id="dome" cx=".33" cy=".12" r=".83">
-          <stop stop-color="#fffef8"/><stop offset=".21" stop-color="#ead7b7"/><stop offset=".48" stop-color="#c6a373"/><stop offset=".61" stop-color="#a38766"/>
-          <stop offset=".68" stop-color="#5e4d3b"/><stop offset=".77" stop-color="#393129"/><stop offset=".87" stop-color="#9e815e"/><stop offset=".97" stop-color="#53442d"/><stop offset="1" stop-color="#ecdebc"/>
-        </radialGradient>
-        <linearGradient id="key" x1="0" y1="0" x2="1" y2="1">
-          <stop stop-color="#65af8a"/><stop offset=".28" stop-color="#216549"/><stop offset=".8" stop-color="#0c3322"/><stop offset="1" stop-color="#175439"/>
-        </linearGradient>
-        <linearGradient id="shine" x1=".15" x2=".92" y1="0" y2=".68">
-          <stop stop-color="#fff" stop-opacity=".98"/><stop offset=".3" stop-color="#fff" stop-opacity=".02"/><stop offset=".8" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".48"/>
-        </linearGradient>
-        <radialGradient id="floor"><stop stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
-        <pattern id="etch" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 12L12 0" stroke="#fff" opacity=".16"/></pattern>
-      </defs>
-      <ellipse cx="300" cy="377" rx="294" ry="46" fill="url(#floor)"/>
-      <g class="roomCard"><g transform="translate(96 20) rotate(15 315 110) skewX(-8)">
-        <rect x="97" y="8" width="375" height="224" rx="24" fill="url(#lacquer)"/>
-        <rect x="98" y="1" width="375" height="224" rx="24" fill="url(#key)" stroke="#92d6ae" stroke-width="2"/>
-        <rect x="98" y="1" width="375" height="224" rx="24" fill="url(#etch)"/>
-        <path d="M125 32H170M125 42H151" fill="none" stroke="#f6ece0" stroke-width="3" stroke-linecap="round"/>
-        <text x="440" y="68" fill="#f6ece0" text-anchor="end" font-family="system-ui" font-size="39" font-weight="700" letter-spacing="-1">ODA Stay</text>
-        <text x="440" y="105" fill="#b6e3c8" text-anchor="end" font-family="system-ui" font-size="14" letter-spacing="4">ROOM KEY</text>
-        <path d="M422 165q10 11 0 22m7 -29q16 18 0 36m8 -44q22 26 0 52" fill="none" stroke="#f6ece0" stroke-width="3.8" stroke-linecap="round"/>
-      </g></g>
-      <g transform="translate(-20 1)">
-        <path d="M92 292v30a207 66 0 0 0 414 0v-30Z" fill="url(#lacquer)"/>
-        <path d="M92 309a207 66 0 0 0 414 0v6a207 66 0 0 1 -414 0Z" fill="url(#metal)"/>
-        <ellipse cx="299" cy="292" rx="207" ry="66" fill="#0d2c1e" stroke="url(#metal)" stroke-width="4"/>
-        <ellipse cx="299" cy="288" rx="193" ry="60" fill="url(#lacquer)"/>
-        <ellipse cx="299" cy="286" rx="185" ry="54" fill="#070e0b"/>
-        <g class="cover">
-          <path d="M122 270C137 248 120 129 278 111Q300 108 320 111C473 126 459 243 476 270a177 55 0 1 1 -354 0Z" fill="url(#dome)" stroke="url(#metal)" stroke-width="2"/>
-          <path d="M146 243Q165 127 276 120Q215 152 212 280Q172 269 146 243Z" fill="url(#shine)" opacity=".42"/>
-          <path d="M310 114Q423 135 432 268L459 243Q439 124 310 114Z" fill="url(#shine)"/>
-          <path d="M120 267a179 55 0 0 0 358 0v14a179 55 0 0 1 -358 0Z" fill="url(#metal)" stroke="#291e14" stroke-width="1"/>
-          <path d="M122 266a177 55 0 0 0 354 0" fill="none" stroke="#fffbe9" opacity=".8" stroke-width="2"/>
-          <ellipse cx="299" cy="119" rx="47" ry="14" fill="url(#metal)"/>
-          <ellipse cx="299" cy="115" rx="43" ry="12" fill="#463325"/>
-        </g>
-        <g class="striker">
-          <path d="M285 63v52a14 5 0 0 0 28 0V63Z" fill="url(#metal)"/>
-          <path d="M253 56v12a46 16 0 0 0 92 0V56Z" fill="url(#metal)"/>
-          <ellipse cx="299" cy="56" rx="46" ry="15" fill="#ead3ae" stroke="#fffaf2" stroke-width="2"/>
-        </g>
-        <g class="chime" stroke="#f6ece0" stroke-width="5" fill="none" stroke-linecap="round"><path d="M211 75Q190 66 189 43M199 89Q174 80 171 51M377 77Q402 66 404 42M394 89Q420 80 421 52"/></g>
-      </g>
-    </svg>
-  </button>
+  <button type="button" class="bell" aria-label="Ring the desk bell to explore the next service">Explore services</button>
   <div class="deskTopics" role="group" aria-label="Service highlights">
     <button class="solid" type="button" aria-pressed="true">Rooms</button>
     <button class="ghost" type="button" aria-pressed="false">Guests</button>
@@ -304,30 +213,41 @@ header{grid-template-columns:auto 1fr;padding:16px}nav{grid-row:2;grid-column:1/
 <dialog id="auth" aria-labelledby="authTitle">
   <button id="x" aria-label="Close" type="button">×</button>
   <div id="authBody">
-    <div class="authMark"><img id="authLogo" alt="" width="38" height="38">oda</div>
-    <h2 id="authTitle" tabindex="-1">Sign in</h2>
+    <div class="authMark"><img id="authLogo" alt="ODA" width="21" height="21"><h2 id="authTitle" tabindex="-1">Sign in</h2></div>
+    <strong id="authWelcome"></strong>
     <p id="authHelp"></p>
     <form id="access" novalidate>
+      <label class="fieldTitle" id="phoneTitle" for="loginPhone">Phone number</label>
       <label id="phoneField" class="entry">
         <svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg>
         <span>+255</span>
         <input type="tel" inputmode="tel" id="loginPhone" placeholder="Phone number" autocomplete="tel-national" aria-label="Tanzanian phone number" maxlength="20">
       </label>
+      <label class="fieldTitle" id="channelTitle" for="resetChannel">Send code by</label>
       <label id="channelField" class="entry" hidden><select id="resetChannel" aria-label="Receive recovery code by"></select></label>
+      <label class="fieldTitle" id="emailTitle" for="resetEmail">Registered email</label>
       <label id="emailField" class="entry" hidden><input id="resetEmail" type="email" autocomplete="email" placeholder="Registered email" aria-label="Registered email"></label>
+      <label class="fieldTitle" id="codeTitle" for="code">Verification code</label>
       <label class="entry" id="codeField" hidden><input id="code" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" aria-label="Verification code"></label>
+      <label class="fieldTitle" id="pinTitle" for="pin">ODA PIN</label>
       <div class="entry" id="pinField">
         <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v3"/></svg>
         <input id="pin" type="password" maxlength="6" inputmode="numeric" placeholder="ODA PIN" aria-label="ODA PIN" autocomplete="current-password">
         <button type="button" id="reveal" aria-label="Show PIN" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
       </div>
+      <label class="fieldTitle" id="confirmTitle" for="confirmPin">Confirm PIN</label>
       <label id="confirmField" class="entry" hidden><input type="password" id="confirmPin" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Confirm PIN" aria-label="Confirm PIN"></label>
       <button type="button" id="forgot">Forgot PIN?</button>
       <p role="status" id="msg" aria-live="polite"></p>
       <button class="main" id="submit">Sign in</button>
     </form>
+    <div id="otherLogin">
+      <div class="authFoot">or</div>
+      <button type="button" id="waLogin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18a9 9 0 1 1 3 2L3 21z"/><path d="M9 7l1.5 3-1 1a7 7 0 0 0 4 4l1-1 3 1.5C15 21 4 10 9 7z"/></svg>Sign in with WhatsApp</button>
+      <button id="setup" type="button">Set up your first PIN</button>
+    </div>
     <p class="authSwitch"><span id="prompt"></span> <button id="switchAuth" type="button"></button></p>
-    <button id="setup" type="button">Set up your first PIN</button>
+
     <div class="authFoot"><a target="_blank" rel="noopener noreferrer" href="/privacy-policy">Privacy Policy</a></div>
   </div>
   <div id="registration" hidden></div>
@@ -356,6 +276,18 @@ topics.forEach((button,i)=>button.onclick=()=>exploreService(i));
 desk.querySelector(".bell").onclick=()=>exploreService((activeTopic+1)%topics.length);
 $("deskDetail").textContent=descriptions[0].textContent;
 
+// Only request the studio renderer after the services panel opens.
+const servicesPanel=document.querySelector("#services details");
+function loadStudio(){
+  if(!servicesPanel.open||window.odaStayArt||document.getElementById("stay-studio"))return;
+  const script=document.createElement("script");
+  script.id="stay-studio";
+  script.src="/oda-stay-art.js";
+  script.onerror=()=>script.remove();
+  document.head.append(script);
+}
+servicesPanel.addEventListener("toggle",loadStudio);
+loadStudio();
 const auth = $("auth"), apiOrigin = "https://api.585media.co.tz";
 $("authLogo").src = document.querySelector("header .brand img").src;
 const phoneInput = $("loginPhone"), pin = $("pin"), host = $("registration");
@@ -388,7 +320,7 @@ function unload(){
 function busy(value){
   $("access").setAttribute("aria-busy",String(value));
   $("x").disabled=value&&mode==="reset"&&phase==="set";
-  for(const field of auth.querySelectorAll("form input,form button,form select,#switchAuth,#setup")) field.disabled=value;
+  for(const field of auth.querySelectorAll("form input,form button,form select,#switchAuth,#setup,#waLogin")) field.disabled=value;
   if(value) $("submit").textContent="Please wait…";
 }
 function show(next,step="start"){
@@ -402,6 +334,14 @@ function show(next,step="start"){
     login?"Sign in":create?"Create an account":reset?"Forgot PIN?":"Set up your PIN";
   $("authHelp").textContent=finish?"Sign out of this session to continue.":code?"Enter the six-digit code sent by "+via+" if your details match.":set?"Use six digits for your ODA PIN.":
     login?"":create?"Verify your phone number with WhatsApp.":reset?(channel?"Receive a recovery code by "+via+".":"Checking available recovery options…"):"Verify your number with WhatsApp to create your first PIN.";
+  $("authWelcome").textContent=login?"Welcome back to ODA Stay":create?"Welcome to ODA Stay":"";
+  $("loginPhone").setAttribute("aria-required","true");
+  $("pinTitle").textContent=set?"New PIN":"ODA PIN";
+  $("otherLogin").hidden=!login;
+  if(mode==="whatsapp"&&first){
+    $("authTitle").textContent="WhatsApp sign-in";
+    $("authHelp").textContent="Use the number linked to your ODA account.";
+  }
   $("phoneField").hidden=!first;
   $("pinField").hidden=!(login||set);
   pin.placeholder=login?"ODA PIN":"New PIN";
@@ -412,7 +352,7 @@ function show(next,step="start"){
   $("forgot").hidden=$("setup").hidden=!login;
   $("emailField").hidden=!(reset&&first&&channel==="email");
   $("channelField").hidden=!(reset&&first&&channels.length>1);
-  $("submit").textContent=finish?"Return to sign in":code?"Verify code":set?"Save PIN":login?"Sign in":reset?"Send code":"Continue with WhatsApp";
+  $("submit").textContent=finish?"Return to sign in":code?"Verify code":set?"Save PIN":login?"Sign in":reset||mode==="whatsapp"?"Send code":"Continue with WhatsApp";
   $("submit").disabled=reset&&first&&!channel;
   $("prompt").textContent=login?"New to ODA?":create?"Already have an account?":"";
   $("switchAuth").textContent=login?"Create an account":create?"Sign in":"Back to sign in";
@@ -422,13 +362,13 @@ function show(next,step="start"){
     $("authTitle").focus({preventScroll:true});
     if (matchMedia("(prefers-reduced-motion: no-preference)").matches && auth.animate) {
       const direction = next==="login" ? -1 : 1;
-      ["authTitle","authHelp","access","prompt"].forEach((id,i)=>{
+      ["authWelcome","authHelp","access","prompt"].forEach((id,i)=>{
         const element=$(id);
         element.getAnimations().forEach(animation=>animation.cancel());
         element.animate([
           {opacity:0,transform:"translate("+direction*10+"px, 5px)"},
           {opacity:1,transform:"none"}
-        ],{duration:260,delay:32*i,easing:"cubic-bezier(.2,.72,.25,1)",fill:"backwards"});
+        ],{duration:175,delay:16*i,easing:"cubic-bezier(.2,.72,.25,1)",fill:"backwards"});
       });
     }
   }
@@ -478,7 +418,7 @@ window.addEventListener("message",event=>{
 document.querySelectorAll("[data-auth]").forEach(b=>b.onclick=()=>{
   show(b.dataset.auth);
   auth.showModal();
-  $("authTitle").focus();
+  phoneInput.focus({preventScroll:true});
 });
 $("x").onclick=()=>auth.close();
 auth.addEventListener("cancel",e=>{if($("x").disabled) e.preventDefault()});
@@ -495,9 +435,11 @@ $("forgot").onclick=()=>{
   openRegistration(true);
 };
 $("resetChannel").onchange=()=>show("reset");
+$("waLogin").onclick=()=>{show("whatsapp");phoneInput.focus()};
 $("setup").onclick=()=>show("setup");
 async function request(action,body,signal){
-  const response=await fetch(apiOrigin+"/api/dashboard/auth/"+action,{
+  const endpoint=action==="waRequest"?"/api/whatsapp/otp/request":action==="waVerify"?"/api/whatsapp/otp/verify":"/api/dashboard/auth/"+action;
+  const response=await fetch(apiOrigin+endpoint,{
     method:"POST",credentials:"include",redirect:"error",cache:"no-store",
     headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal
   });
@@ -505,7 +447,7 @@ async function request(action,body,signal){
   if(!response.ok||result.success!==true){
     const message=[423,429].includes(response.status)?"Please wait before trying again.":
       response.status>=500?"This service is temporarily unavailable. Please try again later.":
-      action==="login-pin"?"Check your phone number and PIN.":action==="verify-code"?"Check your code. It may have expired.":"Check your details and try again.";
+      action==="login-pin"?"Check your phone number and PIN.":(action==="verify-code"||action==="waVerify")?"Check your code. It may have expired.":"Check your details and try again.";
     throw Object.assign(new Error(message),{display:true});
   }
 }
@@ -537,6 +479,14 @@ $("access").onsubmit=async event=>{
     if(mode==="login"){
       await call("login-pin",{phone,pin:pin.value});
       workspace();
+    }else if(mode==="whatsapp"){
+      if(phase==="start"){
+        await call("waRequest",{phone});
+        show(mode,"code");
+      }else if(phase==="code"){
+        await call("waVerify",{phone,code:$("code").value});
+        workspace();
+      }
     }else if(phase==="start"){
       await call("request-code",{phone,purpose,channel,email});
       show(mode,"code");
