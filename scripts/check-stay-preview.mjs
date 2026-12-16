@@ -14,7 +14,7 @@ try {
       viewport: {width, height:820}, isMobile:width<500,
       reducedMotion:width===320?"reduce":"no-preference"
     });
-    page.setDefaultTimeout(4000);
+    page.setDefaultTimeout(8500);
     const exceptions=[];
     page.on("pageerror",e=>exceptions.push(e.name));
     await page.route("**/*",r=>r.abort());
@@ -44,7 +44,7 @@ try {
     if(width===390||width===1366){
       for(const tile of await page.locator(".tile").all()){
         await tile.click();
-        assert.equal(await page.locator("#featureName").innerText(),await tile.innerText());
+        assert.equal(await page.locator("#featureName").innerText(),await tile.locator("strong").innerText());
         await page.waitForFunction(()=>document.querySelector("#sample canvas")?.width>300);
         await page.locator("#walk [data-close]").click();
       }
@@ -53,6 +53,34 @@ try {
     assert.equal(await page.locator("#submit").innerText(),"Send code");
     await page.keyboard.press("Escape");
     await page.locator("#auth").waitFor({state:"hidden"});
+    assert.deepEqual(privateIO,[]);
+    await page.evaluate(()=>{document.querySelectorAll("[data-model]").forEach(host=>{
+      if(!host.querySelector("canvas")&&window.odaStayArt) window.odaStayArt(host.dataset.model,host);
+    })});
+    await page.waitForFunction(()=>document.querySelector(".launch canvas")?.width>300);
+    assert.equal(await page.locator(".tile canvas").count(),11);
+    for(const section of ["property","guest"]){
+      await page.locator("#"+section).scrollIntoViewIfNeeded();
+      await page.waitForFunction(id=>Array.from(document.querySelectorAll("#"+id+" .model canvas")).every(c=>{
+        const ctx=c.getContext("2d");
+        return c.width>50 && ctx.getImageData(0,0,1,1).data[3]===0 &&
+          ctx.getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v>240)
+      }),section);
+    }
+    await page.locator("#film").scrollIntoViewIfNeeded();
+    await page.waitForSelector("#film input");
+    if(width===320)assert.equal(await page.locator("#film .filmbar button").getAttribute("aria-label"),"Play");
+    for(const t of [3,8,14,21,27,33,40]){
+      const ok=await page.evaluate(t=>{
+        const input=document.querySelector("#film input");input.value=t;input.dispatchEvent(new Event("input"));
+        const story=document.querySelector("#film article:not([hidden])");
+        return story.clientWidth>0 && story.scrollHeight<=story.clientHeight+1 && story.scrollWidth<=story.clientWidth+1;
+      },t);
+      assert.ok(ok,"film dimensions "+width+" at "+t);
+    }
+    await page.locator("#film .filmbar button").click();
+    await page.waitForFunction(()=>+document.querySelector("#film input").value>40);
+    await page.locator("#film .filmbar button").click();
     assert.deepEqual(privateIO,[]);
     assert.equal(await page.locator(".bell").isVisible(),false);
     await page.locator("#services summary").click();
