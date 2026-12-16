@@ -229,6 +229,57 @@ function model(key,t){
  index=0;data.length=faces.length=0;
  grid(1,1,(u,v)=>[[(u-.5)*100,0,(v-.5)*100],[0,1,0]],floor);
  const travel=1-(1-t)**3,pulse=Math.sin(pi*t)**2;
+ // Public discovery objects. No property records or QR payloads.
+ if(key==="book"){
+  const T=pose(0,1.08,0,-.21,-.08);
+  box(pose(0,.064,0),2.32,.12,1.15,.052,leather);
+  box(T,2.23,2,.19,.085,enamel);
+  box(pose(0,0,.12,0,0,0,T),2.14,1.92,.09,.043,paper);
+  box(pose(0,.69,.17,0,0,0,T),2.16,.5,.08,.039,trim);
+  for(let i=-2;i<3;i++){
+   torus(pose(i*.39,.93,.08,0,pi/2,0,T),.193,.034,alloy);
+   for(let j=0;j<3;j++){
+    const active=i===1&&j===1;
+    box(pose(i*.39,.19-j*.39,.18+(active?.12*pulse:0),0,0,0,T),.305,.3,.055,.027,active?trim:j===1&&i<=0?shell:[.6,.68,.71,0,.72]);
+   }
+  }
+ }
+ if(key==="clean"){
+  for(let i=0;i<3;i++){
+   const T=pose(0,.274+i*.544+(i===2?.42*(1-travel):0),0,0,-.13+i*.1);
+   const cloth=i===1?ceramic:paper;
+   box(T,2.28,.55,1.58,.26,cloth);
+   for(let j=0;j<2;j++){
+    box(pose(0,j*.14-.07,.757,0,0,0,T),1.85,.122,.092,.045,cloth);
+    for(let s of [-1,1])box(pose(s*.68,j*.14-.07,.801,0,0,0,T),.047,.114,.011,.005,i===1?paper:ceramic);
+   }
+  }
+  for(let j=0;j<2;j++){
+   const T=pose(.69*j-.345,1.952,-.46,pi/2,0,0);
+   disc(T,.325,.99,paper);
+   for(let n=1;n<6;n++)torus(pose(0,0,1.0,0,0,0,T),.055*n,.015,porcelain);
+  }
+ }
+ if(key==="chart"||key==="fiqi"){
+  const wave=key==="fiqi",count=wave?17:5;
+  box(pose(0,.102,0),2.54,.204,.85,.085,leather);
+  box(pose(0,.21,0),2.44,.048,.76,.022,alloy);
+  for(let i=0;i<count;i++){
+   const height=wave?.32+1.42*Math.abs(Math.sin(.68*i+3.14*t))*Math.sin(.19*i):.21+[.48,1.05,.76,1.64,1.3][i]*travel;
+   const T=pose((i-(count-1)/2)*(wave?.136:.46),.23+height/2,0);
+   box(T,wave?.104:.39,height,wave?.23:.45,wave?.05:.06,wave?(i%4?porcelain:shell):i===3?trim:i%2?ceramic:shell);
+  }
+ }
+ if(key==="service"){
+  const T=pose(0,1.23,0,-.18,.08,-.04);
+  box(T,1.84,2.4,.17,.08,leather);
+  box(pose(0,0,.12,0,0,0,T),1.68,2.18,.08,.038,paper);
+  box(pose(0,1.06,.19,0,0,0,T),.88,.29,.12,.056,alloy);
+  for(let i=0;i<4;i++){
+   box(pose(-.54,.6-.42*i,.17,0,0,0,T),.19,.19,.04,.018,i<1+travel*3?shell:alloy);
+   for(let j=0;j<2;j++)box(pose(j?-.04:.13,.65-.42*i-.106*j,.18,0,0,0,T),j?.68:1.02,.041,.026,.012,j?alloy:ink);
+  }
+ }
  if(key==="rooms")suitcase(pose(0,0,0,0,-.12+.24*travel),travel);
  if(key==="pos")printer(t*t*(3-2*t));
  if(key==="menu")meal(pulse);
@@ -347,10 +398,10 @@ function setup(g){
   g.bufferData(g.ELEMENT_ARRAY_BUFFER,mesh.indices,g.DYNAMIC_DRAW);
   const a=.32+.32*(1-t)**2+(key==="staff"?-.54:0);
   const v=norm([Math.sin(a),key==="pos"?.34:key==="menu"?.685:.3,Math.cos(a)]);
-  const y={staff:1.35,rooms:1.425,qr:1.26,pos:1.38,menu:.606,reception:.895}[key];
+  const y={book:1.09,clean:1.14,chart:1.05,fiqi:.94,service:1.28,staff:1.35,rooms:1.425,qr:1.26,pos:1.38,menu:.606,reception:.895}[key];
   g.uniform3fv(u.eye,add([0,y,0],mul(v,12)));g.uniform3fv(u.target,[0,y,0]);
   g.uniformMatrix3fv(u.view,false,matrix(v));
-  g.uniform1f(u.scale,Math.min(({reception:.64,menu:.628,pos:.5,rooms:.587,qr:.606,staff:.624})[key],w/h*.47)*(1-.09*(1-t)**2));
+  g.uniform1f(u.scale,Math.min(({book:.65,clean:.632,chart:.68,fiqi:.69,service:.62,reception:.64,menu:.628,pos:.5,rooms:.587,qr:.606,staff:.624})[key],w/h*.47)*(1-.09*(1-t)**2));
   g.uniform1f(u.aspect,w/h);
   g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,prints[key]);g.activeTexture(g.TEXTURE0);
   for(const shadow of [true,false]){
@@ -376,7 +427,7 @@ function mount(key,host){
  function fail(){
   stop();host.replaceChildren();
   if(host.matches("button"))host.textContent="Explore services";
-  else host.hidden=true;
+  else if(host.classList.contains("model"))host.removeAttribute("hidden");else host.hidden=true;
  }
  function paint(t){
   if(!host.isConnected||!visible||document.hidden)return;
